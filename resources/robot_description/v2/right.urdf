@@ -1,0 +1,1601 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="right_glove">
+  <link name="right_glove_wrist_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.00782255691864561 0.0219033298474778 -0.00990073942745686" />
+      <mass value="0.232646051446235" />
+      <inertia ixx="5.87967911851547E-05" ixy="-8.23807922950092E-06" ixz="5.5198272426462E-08" iyy="0.000159919400606402" iyz="-5.90614126127553E-07" izz="0.000161172888494663" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/right_hand_urdf_v2/base_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/right_hand_urdf_v2/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="mediapipe_wrist" />
+  <joint name="mediapipe_wrist_joint" type="fixed">
+    <parent link="right_glove_wrist_link" />
+    <child link="mediapipe_wrist" />
+    <origin rpy="0 0 1.5707963267948966" xyz="0 0 -0.038" />
+  </joint>
+  <link name="thumb_base_link" />
+  <joint name="thumb_base_joint" type="fixed">
+    <parent link="right_glove_wrist_link" />
+    <child link="thumb_base_link" />
+    <origin rpy="-1.57079883573967 -2.68284025817245e-06 2.35619995850178" xyz="-0.067537 -0.031215 -0.0664" />
+  </joint>
+  <link name="thumb_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00777219343337751 0.000684088043345889 -0.00338507956516021" />
+      <mass value="0.0082882476062241" />
+      <inertia ixx="7.3956818773603E-07" ixy="-1.77268921051916E-09" ixz="4.03855260645218E-08" iyy="7.40955102293775E-07" iyz="8.54598767715389E-09" izz="2.71385751968511E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.435294117647059 0.866666666666667 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb" type="revolute">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="thumb_base_link" />
+    <child link="thumb_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="thumb2_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0156964478992098 -0.00117274928269466 -0.00370001242336144" />
+      <mass value="0.00122158597763045" />
+      <inertia ixx="1.03947315353836E-08" ixy="-1.5732668092761E-09" ixz="-4.03261797335167E-16" iyy="1.6956371511973E-07" iyz="2.39033875684269E-19" izz="1.67517103771918E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore2_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore2_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb2" type="revolute">
+    <origin rpy="1.5708 0.045355 0" xyz="0.01 -0.0037 -0.02" />
+    <parent link="thumb_Link" />
+    <child link="thumb2_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="thumb3_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0142806088836616 -0.00435036211510562 -0.00367845816215117" />
+      <mass value="0.00567322319981292" />
+      <inertia ixx="1.02148576063177E-07" ixy="1.1219807899069E-07" ixz="1.70061078235301E-10" iyy="4.25860255780279E-07" iyz="4.87891616267917E-10" izz="4.93405086800015E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore3_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore3_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb3" type="revolute">
+    <origin rpy="0 0 -1.5254" xyz="0.03 0 0" />
+    <parent link="thumb2_Link" />
+    <child link="thumb3_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="thumb4_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00669412393674927 -0.000376664377691599 -0.00330386965311254" />
+      <mass value="0.00775877013742423" />
+      <inertia ixx="2.37801216624901E-07" ixy="7.82927323450107E-10" ixz="2.37796223925481E-09" iyy="1.61039723283747E-07" iyz="-4.07116567486527E-09" izz="1.59453919962094E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore4_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore4_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb4" type="revolute">
+    <origin rpy="0 0 -0.8984" xyz="0.028646 -0.0089105 0" />
+    <parent link="thumb3_Link" />
+    <child link="thumb4_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="thumb5_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0124099057655132 -0.00131885083974827 -0.000568819272190685" />
+      <mass value="0.00128604406103289" />
+      <inertia ixx="1.04626084425553E-08" ixy="1.83941716635035E-09" ixz="-8.87514050044054E-09" iyy="1.34797820004358E-07" iyz="7.34247967541191E-10" izz="1.35894195728335E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore5_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore5_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb5" type="revolute">
+    <origin rpy="0 0 1.7139915780616" xyz="0.0286461796295198 -0.00891046603459256 -0.00390001249828535" />
+    <parent link="thumb3_Link" />
+    <child link="thumb5_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="thumb6_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0149282839318934 8.75178834996299E-05 -0.00367843505452872" />
+      <mass value="0.0056732231998348" />
+      <inertia ixx="6.70644014210535E-08" ixy="5.93728863205021E-10" ixz="1.74752844610517E-11" iyy="4.60944430422611E-07" iyz="5.16385141106885E-10" izz="4.93405086800165E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore6_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore6_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb6" type="revolute">
+    <origin rpy="0 0 -2.0499" xyz="0.029983 -0.001 0.0039" />
+    <parent link="thumb5_Link" />
+    <child link="thumb6_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="thumb7_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0066941237623143 -0.000376665508538279 -0.00330388715151567" />
+      <mass value="0.00775877013742421" />
+      <inertia ixx="2.37801216624901E-07" ixy="7.82927323450259E-10" ixz="2.3779622392547E-09" iyy="1.61039723283747E-07" iyz="-4.07116567486526E-09" izz="1.59453919962094E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore7_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore7_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb7" type="revolute">
+    <origin rpy="0 0 -0.56254" xyz="0.03 0 0" />
+    <parent link="thumb6_Link" />
+    <child link="thumb7_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="thumb8_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0127327330086647 -0.00152837490181445 -0.000464928963350528" />
+      <mass value="0.00148701765745625" />
+      <inertia ixx="1.22169549307588E-08" ixy="1.65015658432577E-09" ixz="-8.87514089705167E-09" iyy="1.393535473998E-07" iyz="7.3424796762322E-10" izz="1.39664141513476E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore8_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore8_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb8" type="revolute">
+    <origin rpy="0 0 1.8765" xyz="0.03 0 -0.0039" />
+    <parent link="thumb6_Link" />
+    <child link="thumb8_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="thumb9_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0149235743423961 9.85635254819039E-05 -0.00300707127445082" />
+      <mass value="0.00529309645905067" />
+      <inertia ixx="5.99159413652101E-08" ixy="5.90489457867563E-10" ixz="-2.07003146825334E-10" iyy="4.24600236142164E-07" iyz="6.46919737699362E-10" izz="4.55054003453936E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore9_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore9_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb9" type="revolute">
+    <origin rpy="0 0 -2.1464" xyz="0.029983 -0.00099999 0.0039" />
+    <parent link="thumb8_Link" />
+    <child link="thumb9_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="thumb10_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00585033811862304 4.19815303086823E-05 -0.00369286314354846" />
+      <mass value="0.00969573352502822" />
+      <inertia ixx="2.7452595845292E-07" ixy="1.18783963180516E-08" ixz="-3.02247662223233E-09" iyy="1.93418683470371E-07" iyz="-2.48473919412239E-10" izz="1.97667461222001E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore10_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore10_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="thumb10" type="revolute">
+    <origin rpy="0 0 -0.64167" xyz="0.03 0 0" />
+    <parent link="thumb9_Link" />
+    <child link="thumb10_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="thumb_long_back_bone" />
+  <joint name="thumb_long_back_bone_joint" type="fixed">
+    <parent link="thumb4_Link" />
+    <child link="thumb_long_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.016 0 -0.004" />
+  </joint>
+  <link name="thumb_middle_back_bone" />
+  <joint name="thumb_middle_back_bone_joint" type="fixed">
+    <parent link="thumb7_Link" />
+    <child link="thumb_middle_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.017 0 -0.004" />
+  </joint>
+  <link name="thumb_short_back_bone" />
+  <joint name="thumb_short_back_bone_joint" type="fixed">
+    <parent link="thumb10_Link" />
+    <child link="thumb_short_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.016 0 -0.004" />
+  </joint>
+  <link name="fore_base_link" />
+  <joint name="fore_base_joint" type="fixed">
+    <parent link="right_glove_wrist_link" />
+    <child link="fore_base_link" />
+    <origin rpy="-2.50894468944995e-06 -3.16131334443526e-08 1.57079364395464" xyz="-0.038669 0.063 0.0021" />
+  </joint>
+  <link name="fore_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00777219343337751 0.000684088043345889 -0.00338507956516021" />
+      <mass value="0.0082882476062241" />
+      <inertia ixx="7.3956818773603E-07" ixy="-1.77268921051916E-09" ixz="4.03855260645218E-08" iyy="7.40955102293775E-07" iyz="8.54598767715389E-09" izz="2.71385751968511E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.435294117647059 0.866666666666667 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fore" type="revolute">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="fore_base_link" />
+    <child link="fore_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="fore2_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0156964478992098 -0.00117274928269466 -0.00370001242336144" />
+      <mass value="0.00122158597763045" />
+      <inertia ixx="1.03947315353836E-08" ixy="-1.5732668092761E-09" ixz="-4.03261797335167E-16" iyy="1.6956371511973E-07" iyz="2.39033875684269E-19" izz="1.67517103771918E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore2_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore2_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fore2" type="revolute">
+    <origin rpy="1.5708 0.045355 0" xyz="0.01 -0.0037 -0.02" />
+    <parent link="fore_Link" />
+    <child link="fore2_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="fore3_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0142806088836616 -0.00435036211510562 -0.00367845816215117" />
+      <mass value="0.00567322319981292" />
+      <inertia ixx="1.02148576063177E-07" ixy="1.1219807899069E-07" ixz="1.70061078235301E-10" iyy="4.25860255780279E-07" iyz="4.87891616267917E-10" izz="4.93405086800015E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore3_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore3_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fore3" type="revolute">
+    <origin rpy="0 0 -1.5254" xyz="0.03 0 0" />
+    <parent link="fore2_Link" />
+    <child link="fore3_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="fore4_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00669412393674927 -0.000376664377691599 -0.00330386965311254" />
+      <mass value="0.00775877013742423" />
+      <inertia ixx="2.37801216624901E-07" ixy="7.82927323450107E-10" ixz="2.37796223925481E-09" iyy="1.61039723283747E-07" iyz="-4.07116567486527E-09" izz="1.59453919962094E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore4_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore4_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fore4" type="revolute">
+    <origin rpy="0 0 -0.8984" xyz="0.028646 -0.0089105 0" />
+    <parent link="fore3_Link" />
+    <child link="fore4_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="fore5_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0124099057655132 -0.00131885083974827 -0.000568819272190685" />
+      <mass value="0.00128604406103289" />
+      <inertia ixx="1.04626084425553E-08" ixy="1.83941716635035E-09" ixz="-8.87514050044054E-09" iyy="1.34797820004358E-07" iyz="7.34247967541191E-10" izz="1.35894195728335E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore5_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore5_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fore5" type="revolute">
+    <origin rpy="0 0 1.7139915780616" xyz="0.0286461796295198 -0.00891046603459256 -0.00390001249828535" />
+    <parent link="fore3_Link" />
+    <child link="fore5_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="fore6_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0149282839318934 8.75178834996299E-05 -0.00367843505452872" />
+      <mass value="0.0056732231998348" />
+      <inertia ixx="6.70644014210535E-08" ixy="5.93728863205021E-10" ixz="1.74752844610517E-11" iyy="4.60944430422611E-07" iyz="5.16385141106885E-10" izz="4.93405086800165E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore6_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore6_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fore6" type="revolute">
+    <origin rpy="0 0 -2.0499" xyz="0.029983 -0.001 0.0039" />
+    <parent link="fore5_Link" />
+    <child link="fore6_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="fore7_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0066941237623143 -0.000376665508538279 -0.00330388715151567" />
+      <mass value="0.00775877013742421" />
+      <inertia ixx="2.37801216624901E-07" ixy="7.82927323450259E-10" ixz="2.3779622392547E-09" iyy="1.61039723283747E-07" iyz="-4.07116567486526E-09" izz="1.59453919962094E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore7_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore7_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fore7" type="revolute">
+    <origin rpy="0 0 -0.56254" xyz="0.03 0 0" />
+    <parent link="fore6_Link" />
+    <child link="fore7_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="fore8_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0127327330086647 -0.00152837490181445 -0.000464928963350528" />
+      <mass value="0.00148701765745625" />
+      <inertia ixx="1.22169549307588E-08" ixy="1.65015658432577E-09" ixz="-8.87514089705167E-09" iyy="1.393535473998E-07" iyz="7.3424796762322E-10" izz="1.39664141513476E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore8_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore8_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fore8" type="revolute">
+    <origin rpy="0 0 1.8765" xyz="0.03 0 -0.0039" />
+    <parent link="fore6_Link" />
+    <child link="fore8_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="fore9_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0149235743423961 9.85635254819039E-05 -0.00300707127445082" />
+      <mass value="0.00529309645905067" />
+      <inertia ixx="5.99159413652101E-08" ixy="5.90489457867563E-10" ixz="-2.07003146825334E-10" iyy="4.24600236142164E-07" iyz="6.46919737699362E-10" izz="4.55054003453936E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore9_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore9_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fore9" type="revolute">
+    <origin rpy="0 0 -2.1464" xyz="0.029983 -0.00099999 0.0039" />
+    <parent link="fore8_Link" />
+    <child link="fore9_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="fore10_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00585033811862304 4.19815303086823E-05 -0.00369286314354846" />
+      <mass value="0.00969573352502822" />
+      <inertia ixx="2.7452595845292E-07" ixy="1.18783963180516E-08" ixz="-3.02247662223233E-09" iyy="1.93418683470371E-07" iyz="-2.48473919412239E-10" izz="1.97667461222001E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore10_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore10_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fore10" type="revolute">
+    <origin rpy="0 0 -0.64167" xyz="0.03 0 0" />
+    <parent link="fore9_Link" />
+    <child link="fore10_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="fore_long_back_bone" />
+  <joint name="fore_long_back_bone_joint" type="fixed">
+    <parent link="fore4_Link" />
+    <child link="fore_long_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.016 0 -0.004" />
+  </joint>
+  <link name="fore_middle_back_bone" />
+  <joint name="fore_middle_back_bone_joint" type="fixed">
+    <parent link="fore7_Link" />
+    <child link="fore_middle_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.017 0 -0.004" />
+  </joint>
+  <link name="fore_short_back_bone" />
+  <joint name="fore_short_back_bone_joint" type="fixed">
+    <parent link="fore10_Link" />
+    <child link="fore_short_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.016 0 -0.004" />
+  </joint>
+  <link name="middle_base_link" />
+  <joint name="middle_base_joint" type="fixed">
+    <parent link="right_glove_wrist_link" />
+    <child link="middle_base_link" />
+    <origin rpy="-2.50894477438202e-06 1.24256160916048e-12 1.57079364395464" xyz="-0.012669 0.064 0.0021" />
+  </joint>
+  <link name="middle_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00777219343337751 0.000684088043345889 -0.00338507956516021" />
+      <mass value="0.0082882476062241" />
+      <inertia ixx="7.3956818773603E-07" ixy="-1.77268921051916E-09" ixz="4.03855260645218E-08" iyy="7.40955102293775E-07" iyz="8.54598767715389E-09" izz="2.71385751968511E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.435294117647059 0.866666666666667 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="middle" type="revolute">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="middle_base_link" />
+    <child link="middle_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="middle2_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0156964478992098 -0.00117274928269466 -0.00370001242336144" />
+      <mass value="0.00122158597763045" />
+      <inertia ixx="1.03947315353836E-08" ixy="-1.5732668092761E-09" ixz="-4.03261797335167E-16" iyy="1.6956371511973E-07" iyz="2.39033875684269E-19" izz="1.67517103771918E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore2_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore2_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="middle2" type="revolute">
+    <origin rpy="1.5708 0.045355 0" xyz="0.01 -0.0037 -0.02" />
+    <parent link="middle_Link" />
+    <child link="middle2_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="middle3_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0142806088836616 -0.00435036211510562 -0.00367845816215117" />
+      <mass value="0.00567322319981292" />
+      <inertia ixx="1.02148576063177E-07" ixy="1.1219807899069E-07" ixz="1.70061078235301E-10" iyy="4.25860255780279E-07" iyz="4.87891616267917E-10" izz="4.93405086800015E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore3_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore3_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="middle3" type="revolute">
+    <origin rpy="0 0 -1.5254" xyz="0.03 0 0" />
+    <parent link="middle2_Link" />
+    <child link="middle3_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="middle4_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00669412393674927 -0.000376664377691599 -0.00330386965311254" />
+      <mass value="0.00775877013742423" />
+      <inertia ixx="2.37801216624901E-07" ixy="7.82927323450107E-10" ixz="2.37796223925481E-09" iyy="1.61039723283747E-07" iyz="-4.07116567486527E-09" izz="1.59453919962094E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore4_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore4_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="middle4" type="revolute">
+    <origin rpy="0 0 -0.8984" xyz="0.028646 -0.0089105 0" />
+    <parent link="middle3_Link" />
+    <child link="middle4_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="middle5_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0124099057655132 -0.00131885083974827 -0.000568819272190685" />
+      <mass value="0.00128604406103289" />
+      <inertia ixx="1.04626084425553E-08" ixy="1.83941716635035E-09" ixz="-8.87514050044054E-09" iyy="1.34797820004358E-07" iyz="7.34247967541191E-10" izz="1.35894195728335E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore5_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore5_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="middle5" type="revolute">
+    <origin rpy="0 0 1.7139915780616" xyz="0.0286461796295198 -0.00891046603459256 -0.00390001249828535" />
+    <parent link="middle3_Link" />
+    <child link="middle5_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="middle6_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0149282839318934 8.75178834996299E-05 -0.00367843505452872" />
+      <mass value="0.0056732231998348" />
+      <inertia ixx="6.70644014210535E-08" ixy="5.93728863205021E-10" ixz="1.74752844610517E-11" iyy="4.60944430422611E-07" iyz="5.16385141106885E-10" izz="4.93405086800165E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore6_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore6_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="middle6" type="revolute">
+    <origin rpy="0 0 -2.0499" xyz="0.029983 -0.001 0.0039" />
+    <parent link="middle5_Link" />
+    <child link="middle6_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="middle7_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0066941237623143 -0.000376665508538279 -0.00330388715151567" />
+      <mass value="0.00775877013742421" />
+      <inertia ixx="2.37801216624901E-07" ixy="7.82927323450259E-10" ixz="2.3779622392547E-09" iyy="1.61039723283747E-07" iyz="-4.07116567486526E-09" izz="1.59453919962094E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore7_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore7_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="middle7" type="revolute">
+    <origin rpy="0 0 -0.56254" xyz="0.03 0 0" />
+    <parent link="middle6_Link" />
+    <child link="middle7_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="middle8_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0127327330086647 -0.00152837490181445 -0.000464928963350528" />
+      <mass value="0.00148701765745625" />
+      <inertia ixx="1.22169549307588E-08" ixy="1.65015658432577E-09" ixz="-8.87514089705167E-09" iyy="1.393535473998E-07" iyz="7.3424796762322E-10" izz="1.39664141513476E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore8_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore8_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="middle8" type="revolute">
+    <origin rpy="0 0 1.8765" xyz="0.03 0 -0.0039" />
+    <parent link="middle6_Link" />
+    <child link="middle8_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="middle9_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0149235743423961 9.85635254819039E-05 -0.00300707127445082" />
+      <mass value="0.00529309645905067" />
+      <inertia ixx="5.99159413652101E-08" ixy="5.90489457867563E-10" ixz="-2.07003146825334E-10" iyy="4.24600236142164E-07" iyz="6.46919737699362E-10" izz="4.55054003453936E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore9_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore9_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="middle9" type="revolute">
+    <origin rpy="0 0 -2.1464" xyz="0.029983 -0.00099999 0.0039" />
+    <parent link="middle8_Link" />
+    <child link="middle9_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="middle10_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00585033811862304 4.19815303086823E-05 -0.00369286314354846" />
+      <mass value="0.00969573352502822" />
+      <inertia ixx="2.7452595845292E-07" ixy="1.18783963180516E-08" ixz="-3.02247662223233E-09" iyy="1.93418683470371E-07" iyz="-2.48473919412239E-10" izz="1.97667461222001E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore10_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore10_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="middle10" type="revolute">
+    <origin rpy="0 0 -0.64167" xyz="0.03 0 0" />
+    <parent link="middle9_Link" />
+    <child link="middle10_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="middle_long_back_bone" />
+  <joint name="middle_long_back_bone_joint" type="fixed">
+    <parent link="middle4_Link" />
+    <child link="middle_long_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.016 0 -0.004" />
+  </joint>
+  <link name="middle_middle_back_bone" />
+  <joint name="middle_middle_back_bone_joint" type="fixed">
+    <parent link="middle7_Link" />
+    <child link="middle_middle_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.017 0 -0.004" />
+  </joint>
+  <link name="middle_short_back_bone" />
+  <joint name="middle_short_back_bone_joint" type="fixed">
+    <parent link="middle10_Link" />
+    <child link="middle_short_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.016 0 -0.004" />
+  </joint>
+  <link name="ring_base_link" />
+  <joint name="ring_base_joint" type="fixed">
+    <parent link="right_glove_wrist_link" />
+    <child link="ring_base_link" />
+    <origin rpy="-2.50894490760878e-06 4.96848449049736e-08 1.57079364395464" xyz="0.009331 0.06 0.0021" />
+  </joint>
+  <link name="ring_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00777219343337751 0.000684088043345889 -0.00338507956516021" />
+      <mass value="0.0082882476062241" />
+      <inertia ixx="7.3956818773603E-07" ixy="-1.77268921051916E-09" ixz="4.03855260645218E-08" iyy="7.40955102293775E-07" iyz="8.54598767715389E-09" izz="2.71385751968511E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.435294117647059 0.866666666666667 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="ring" type="revolute">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="ring_base_link" />
+    <child link="ring_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="ring2_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0156964478992098 -0.00117274928269466 -0.00370001242336144" />
+      <mass value="0.00122158597763045" />
+      <inertia ixx="1.03947315353836E-08" ixy="-1.5732668092761E-09" ixz="-4.03261797335167E-16" iyy="1.6956371511973E-07" iyz="2.39033875684269E-19" izz="1.67517103771918E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore2_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore2_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="ring2" type="revolute">
+    <origin rpy="1.5708 0.045355 0" xyz="0.01 -0.0037 -0.02" />
+    <parent link="ring_Link" />
+    <child link="ring2_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="ring3_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0142806088836616 -0.00435036211510562 -0.00367845816215117" />
+      <mass value="0.00567322319981292" />
+      <inertia ixx="1.02148576063177E-07" ixy="1.1219807899069E-07" ixz="1.70061078235301E-10" iyy="4.25860255780279E-07" iyz="4.87891616267917E-10" izz="4.93405086800015E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore3_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore3_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="ring3" type="revolute">
+    <origin rpy="0 0 -1.5254" xyz="0.03 0 0" />
+    <parent link="ring2_Link" />
+    <child link="ring3_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="ring4_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00669412393674927 -0.000376664377691599 -0.00330386965311254" />
+      <mass value="0.00775877013742423" />
+      <inertia ixx="2.37801216624901E-07" ixy="7.82927323450107E-10" ixz="2.37796223925481E-09" iyy="1.61039723283747E-07" iyz="-4.07116567486527E-09" izz="1.59453919962094E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore4_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore4_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="ring4" type="revolute">
+    <origin rpy="0 0 -0.8984" xyz="0.028646 -0.0089105 0" />
+    <parent link="ring3_Link" />
+    <child link="ring4_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="ring5_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0124099057655132 -0.00131885083974827 -0.000568819272190685" />
+      <mass value="0.00128604406103289" />
+      <inertia ixx="1.04626084425553E-08" ixy="1.83941716635035E-09" ixz="-8.87514050044054E-09" iyy="1.34797820004358E-07" iyz="7.34247967541191E-10" izz="1.35894195728335E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore5_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore5_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="ring5" type="revolute">
+    <origin rpy="0 0 1.7139915780616" xyz="0.0286461796295198 -0.00891046603459256 -0.00390001249828535" />
+    <parent link="ring3_Link" />
+    <child link="ring5_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="ring6_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0149282839318934 8.75178834996299E-05 -0.00367843505452872" />
+      <mass value="0.0056732231998348" />
+      <inertia ixx="6.70644014210535E-08" ixy="5.93728863205021E-10" ixz="1.74752844610517E-11" iyy="4.60944430422611E-07" iyz="5.16385141106885E-10" izz="4.93405086800165E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore6_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore6_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="ring6" type="revolute">
+    <origin rpy="0 0 -2.0499" xyz="0.029983 -0.001 0.0039" />
+    <parent link="ring5_Link" />
+    <child link="ring6_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="ring7_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0066941237623143 -0.000376665508538279 -0.00330388715151567" />
+      <mass value="0.00775877013742421" />
+      <inertia ixx="2.37801216624901E-07" ixy="7.82927323450259E-10" ixz="2.3779622392547E-09" iyy="1.61039723283747E-07" iyz="-4.07116567486526E-09" izz="1.59453919962094E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore7_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore7_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="ring7" type="revolute">
+    <origin rpy="0 0 -0.56254" xyz="0.03 0 0" />
+    <parent link="ring6_Link" />
+    <child link="ring7_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="ring8_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0127327330086647 -0.00152837490181445 -0.000464928963350528" />
+      <mass value="0.00148701765745625" />
+      <inertia ixx="1.22169549307588E-08" ixy="1.65015658432577E-09" ixz="-8.87514089705167E-09" iyy="1.393535473998E-07" iyz="7.3424796762322E-10" izz="1.39664141513476E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore8_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore8_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="ring8" type="revolute">
+    <origin rpy="0 0 1.8765" xyz="0.03 0 -0.0039" />
+    <parent link="ring6_Link" />
+    <child link="ring8_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="ring9_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0149235743423961 9.85635254819039E-05 -0.00300707127445082" />
+      <mass value="0.00529309645905067" />
+      <inertia ixx="5.99159413652101E-08" ixy="5.90489457867563E-10" ixz="-2.07003146825334E-10" iyy="4.24600236142164E-07" iyz="6.46919737699362E-10" izz="4.55054003453936E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore9_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore9_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="ring9" type="revolute">
+    <origin rpy="0 0 -2.1464" xyz="0.029983 -0.00099999 0.0039" />
+    <parent link="ring8_Link" />
+    <child link="ring9_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="ring10_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00585033811862304 4.19815303086823E-05 -0.00369286314354846" />
+      <mass value="0.00969573352502822" />
+      <inertia ixx="2.7452595845292E-07" ixy="1.18783963180516E-08" ixz="-3.02247662223233E-09" iyy="1.93418683470371E-07" iyz="-2.48473919412239E-10" izz="1.97667461222001E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore10_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/fore10_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="ring10" type="revolute">
+    <origin rpy="0 0 -0.64167" xyz="0.03 0 0" />
+    <parent link="ring9_Link" />
+    <child link="ring10_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="ring_long_back_bone" />
+  <joint name="ring_long_back_bone_joint" type="fixed">
+    <parent link="ring4_Link" />
+    <child link="ring_long_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.016 0 -0.004" />
+  </joint>
+  <link name="ring_middle_back_bone" />
+  <joint name="ring_middle_back_bone_joint" type="fixed">
+    <parent link="ring7_Link" />
+    <child link="ring_middle_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.017 0 -0.004" />
+  </joint>
+  <link name="ring_short_back_bone" />
+  <joint name="ring_short_back_bone_joint" type="fixed">
+    <parent link="ring10_Link" />
+    <child link="ring_short_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.016 0 -0.004" />
+  </joint>
+  <link name="pinky_base_link" />
+  <joint name="pinky_base_joint" type="fixed">
+    <parent link="right_glove_wrist_link" />
+    <child link="pinky_base_link" />
+    <origin rpy="-2.50894471243157e-06 -2.30817003288308e-08 1.57079364395464" xyz="0.029331 0.059 0.0021" />
+  </joint>
+  <link name="pinky_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00765218654717785 0.000673567303230267 -0.00311778746173109" />
+      <mass value="0.00841770545493659" />
+      <inertia ixx="7.40277995448314E-07" ixy="-1.77268917889622E-09" ixz="4.03855260026339E-08" iyy="7.41671502992081E-07" iyz="8.54598777925472E-09" izz="2.72803374854079E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.12156862745098 0.752941176470588 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="pinky" type="revolute">
+    <origin rpy="0 0 0" xyz="0 0 0" />
+    <parent link="pinky_base_link" />
+    <child link="pinky_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="pinky2_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0133446389198886 -0.000998167284264268 -0.00370000136413793" />
+      <mass value="0.000913638257096992" />
+      <inertia ixx="7.96123213253264E-09" ixy="-1.05151937698979E-09" ixz="-8.69620974378375E-24" iyy="1.10468771282922E-07" iyz="2.36386565985865E-24" izz="1.09340493342503E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky2_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky2_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="pinky2" type="revolute">
+    <origin rpy="1.5708 -0.013673 0" xyz="0.01 -0.0037 -0.02" />
+    <parent link="pinky_Link" />
+    <child link="pinky2_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="pinky3_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0149282911827395 8.75230901720564E-05 -0.00367844710298919" />
+      <mass value="0.00567322319953522" />
+      <inertia ixx="6.70644014195653E-08" ixy="5.93728863903102E-10" ixz="1.7475284294595E-11" iyy="4.60944430420748E-07" iyz="5.16385141853851E-10" izz="4.93405086797613E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky3_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.647058823529412 0.647058823529412 0.647058823529412 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky3_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="pinky3" type="revolute">
+    <origin rpy="0 0 -1.599" xyz="0.025 0 0" />
+    <parent link="pinky2_Link" />
+    <child link="pinky3_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="pinky5_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.018083229422651 -0.00192178206917189 -0.00037170044175542" />
+      <mass value="0.000882568371643141" />
+      <inertia ixx="8.69713888406582E-09" ixy="1.83941716635033E-09" ixz="-8.8751405004406E-09" iyy="1.33032350445869E-07" iyz="7.34247967541184E-10" izz="1.32618377765108E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky5_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky5_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="pinky5" type="revolute">
+    <origin rpy="0 0 1.9817" xyz="0.03 0 -0.0039" />
+    <parent link="pinky3_Link" />
+    <child link="pinky5_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="pinky6_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0174037669906953 0.000102023904084925 -0.0036748728770053" />
+      <mass value="0.00486627182093373" />
+      <inertia ixx="6.35334623032349E-08" ixy="5.93728863367431E-10" ixz="1.74752844224684E-11" iyy="4.57413491304871E-07" iyz="5.16385141568926E-10" izz="4.86853450872435E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky6_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky6_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="pinky6" type="revolute">
+    <origin rpy="0 0 -2.3519" xyz="0.029983 -0.001 0.0039" />
+    <parent link="pinky5_Link" />
+    <child link="pinky6_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="pinky8_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0124099062608792 -0.00131887027142073 -0.000568805738400284" />
+      <mass value="0.0012860440610329" />
+      <inertia ixx="1.04626084425554E-08" ixy="1.83941716635046E-09" ixz="-8.87514050044058E-09" iyy="1.34797820004359E-07" iyz="7.34247967541194E-10" izz="1.35894195728335E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky8_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky8_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="pinky8" type="revolute">
+    <origin rpy="0 0 2.3546" xyz="0.03 0 -0.0039" />
+    <parent link="pinky6_Link" />
+    <child link="pinky8_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="pinky9_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0149235710239529 9.85587115851366E-05 -0.0030070819490829" />
+      <mass value="0.00529309645887377" />
+      <inertia ixx="5.99159413642114E-08" ixy="5.90489458065541E-10" ixz="-2.07003146623508E-10" iyy="4.24600236141062E-07" iyz="6.46919738325467E-10" izz="4.55054003452341E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky9_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky9_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="pinky9" type="revolute">
+    <origin rpy="0 0 -2.5109" xyz="0.029983 -0.001 0.0039" />
+    <parent link="pinky8_Link" />
+    <child link="pinky9_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="pinky10_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00585034266407914 4.20075840863732E-05 -0.00369287432365235" />
+      <mass value="0.00969574044676699" />
+      <inertia ixx="2.74526076264708E-07" ixy="1.18783673983307E-08" ixz="-3.0225013866285E-09" iyy="1.93418774560954E-07" iyz="-2.48471849723742E-10" izz="1.97667461639411E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky10_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky10_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="pinky10" type="revolute">
+    <origin rpy="0 0 -0.25526" xyz="0.03 0 0" />
+    <parent link="pinky9_Link" />
+    <child link="pinky10_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="pinky7_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.0076499418718082 -0.000256830385769138 -0.00341367962181232" />
+      <mass value="0.00938768758913122" />
+      <inertia ixx="2.79857489758085E-07" ixy="1.6172276156264E-10" ixz="1.87789529048594E-09" iyy="2.00656305426955E-07" iyz="-3.74243321258147E-09" izz="1.87915363280754E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky7_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky7_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="pinky7" type="revolute">
+    <origin rpy="0 0 -0.41152" xyz="0.03 0 0" />
+    <parent link="pinky6_Link" />
+    <child link="pinky7_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="pinky4_Link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="0.00764993758528672 -0.000256841596820614 -0.00341371064721761" />
+      <mass value="0.00938768758913121" />
+      <inertia ixx="2.79857489758085E-07" ixy="1.61722761562667E-10" ixz="1.87789529048585E-09" iyy="2.00656305426955E-07" iyz="-3.74243321258152E-09" izz="1.87915363280754E-07" />
+    </inertial>
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky4_Link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/glove_finger_description/pinky4_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="pinky4" type="revolute">
+    <origin rpy="0 0 -0.78175" xyz="0.03 0 0" />
+    <parent link="pinky3_Link" />
+    <child link="pinky4_Link" />
+    <axis xyz="0 0 1" />
+    <limit effort="0" lower="-6.283185307179586" upper="6.283185307179586" velocity="0" />
+  </joint>
+  <link name="pinky_long_back_bone" />
+  <joint name="pinky_long_back_bone_joint" type="fixed">
+    <parent link="pinky4_Link" />
+    <child link="pinky_long_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.016 0 -0.004" />
+  </joint>
+  <link name="pinky_middle_back_bone" />
+  <joint name="pinky_middle_back_bone_joint" type="fixed">
+    <parent link="pinky7_Link" />
+    <child link="pinky_middle_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.017 0 -0.004" />
+  </joint>
+  <link name="pinky_short_back_bone" />
+  <joint name="pinky_short_back_bone_joint" type="fixed">
+    <parent link="pinky10_Link" />
+    <child link="pinky_short_back_bone" />
+    <origin rpy="-1.5707963267948966 0 1.5707963267948966" xyz="0.016 0 -0.004" />
+  </joint>
+</robot>

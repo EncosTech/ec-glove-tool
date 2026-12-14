@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EC Glove 编码器标定</title>
+<style>
+  :root { color-scheme: dark; font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-width: 320px; color: #dfe4ea; background: #16181c; }
+  main { width: min(1240px, calc(100% - 32px)); margin: 32px auto; }
+  .card { overflow: hidden; border: 1px solid #353a43; border-radius: 16px; background: #22252b; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
+  header { padding: 26px 32px 22px; color: #eef1f5; background: linear-gradient(135deg, #23272b, #1a2b28); border-bottom: 2px solid #14b8a6; }
+  h1 { margin: 0; font-size: 23px; font-weight: 700; }
+  header p { margin: 6px 0 0; color: #93a8a3; font-size: 14px; }
+
+  [hidden] { display: none !important; }
+  #model-choice { padding: 24px 32px; }
+  #device-choice { padding: 22px 32px; border-bottom: 1px solid #323842; }
+  .discovery-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .discovery-controls label { font-size: 13px; }
+  .discovery-controls select { min-width: 180px; max-width: 100%; padding: 8px; border: 1px solid #3d434e; border-radius: 8px; background: #16181c; color: #dfe4ea; font: inherit; font-size: 13px; }
+  #discovery-message { margin: 12px 0 0; color: #98a1ac; font-size: 13px; }
+  #discovery-message.fail { color: #f87171; }
+  #model-choice button { margin: 8px 12px 0 0; min-width: 140px; }
+
+  /* connection strip */
+  #connbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 32px; background: #1f232a; border-bottom: 1px solid #323842; }
+  .chip { display: inline-flex; gap: 7px; align-items: center; padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .chip-off { color: #9aa3af; background: #2a2f37; }
+  .chip-off .dot { background: #5c6470; }
+  .chip-on { color: #5eead4; background: #0d948833; }
+  .chip-on .dot { background: #2dd4bf; box-shadow: 0 0 0 3px #2dd4bf33; }
+  #connmsg { flex: 1; min-width: 180px; margin: 0; color: #98a1ac; font-size: 13px; }
+  #connmsg.pass { color: #5eead4; } #connmsg.fail { color: #f87171; }
+
+  button { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 15px; cursor: pointer; color: #d3d8e0; background: #2a2e36; border: 1px solid #3d434e; border-radius: 8px; transition: background .15s, border-color .15s, transform .15s; }
+  button:hover { background: #323843; border-color: #14b8a6; }
+  button:active { transform: translateY(1px); }
+  button:disabled { cursor: not-allowed; opacity: .45; }
+  button.primary { color: #fff; background: #0d9488; border-color: #0d9488; }
+  button.primary:hover { background: #0f766e; border-color: #0f766e; }
+
+  /* main two-column body */
+  .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+  .wizard { padding: 22px 32px 26px; border-right: 1px solid #323742; }
+  .viewer { display: flex; flex-direction: column; padding: 22px 32px 26px; }
+  h2 { margin: 0 0 12px; color: #dfe3e9; font-size: 15px; }
+  #view3d { flex: 1; min-height: 460px; border: 1px solid #31363f; border-radius: 10px; background: #14181f; }
+
+  /* finger pills */
+  .fingers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 18px; }
+  .fingers button { padding: 9px 4px; color: #aeb5c1; background: #262b33; border-color: #3a404a; }
+  .fingers button.active { color: #fff; background: #0d9488; border-color: #0d9488; }
+
+  /* stepper */
+  .stepbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .stepbar > button { flex: none; width: 34px; height: 34px; padding: 0; font-size: 16px; line-height: 1; }
+  .segments { display: grid; flex: 1; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  .segments i { height: 6px; border-radius: 3px; background: #343a44; }
+  .segments i.done { background: #14b8a6; }
+  .segments i.now { background: #2dd4bf; box-shadow: 0 0 0 2px #2dd4bf33; }
+  #page { flex: none; min-width: 74px; text-align: right; color: #8b939f; font-size: 13px; }
+
+  .imgwrap { overflow: hidden; border: 1px solid #363c46; border-radius: 10px; background: #1a1d22; }
+  #image { display: block; width: 100%; height: 360px; object-fit: contain; }
+  #prompt { min-height: 22px; margin: 12px 2px 14px; color: #c2c9d3; font-size: 14px; line-height: 1.6; }
+  .wizard .actions { display: flex; gap: 10px; margin-bottom: 12px; }
+  .wizard .actions button { flex: 1; padding: 11px 14px; font-size: 14px; }
+  .note { min-height: 42px; margin: 0; padding: 10px 13px; border: 1px solid #363c46; border-radius: 8px; background: #1e2228; color: #a8b0bc; font-size: 13px; line-height: 1.55; white-space: pre-wrap; }
+  .note.pass { color: #5eead4; background: #0d94881f; border-color: #0f766e66; }
+  .note.fail { color: #f87171; background: #7f1d1d26; border-color: #991b1b66; }
+
+  @media (max-width: 900px) {
+    main { width: min(100% - 20px, 1240px); margin: 10px auto; }
+    header, #connbar, .wizard, .viewer { padding-left: 18px; padding-right: 18px; }
+    .body { grid-template-columns: 1fr; }
+    .wizard { border-right: 0; border-bottom: 1px solid #323742; }
+    #view3d { min-height: 380px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <header><h1>EC Glove 编码器标定</h1><p>连接手套后，按步骤逐关节校准零点并验证。</p></header>
+    <section id="device-choice">
+      <h2>选择 EtherCAT 网卡和手套从站</h2>
+      <div class="discovery-controls">
+        <label for="side">手侧</label>
+        <select id="side"><option value="left">左手</option><option value="right">右手</option></select>
+        <button id="scan-interfaces">扫描 Interface</button>
+        <label for="interface">网卡</label>
+        <select id="interface"><option value="">请选择网卡</option></select>
+        <button id="scan-slaves" disabled>扫描 Slave</button>
+        <label for="slave">从站</label>
+        <select id="slave"><option value="">请选择手套从站</option></select>
+      </div>
+      <p id="discovery-message" role="status">先扫描并选择网卡，再扫描手套从站；也可先选择型号查看离线模型。</p>
+    </section>
+    <section id="model-choice">
+      <h2>选择手套类型</h2>
+      <button data-glove-type="v1">V1</button>
+      <button data-glove-type="v2">V2</button>
+      <p id="choice-message" role="status"></p>
+    </section>
+    <div id="calibration-ui" hidden>
+    <div id="connbar">
+      <span id="state" class="chip chip-off"><span class="dot"></span>未连接</span>
+      <p id="connmsg">请先连接 EtherCAT 主站。</p>
+      <button id="connect" class="primary">连接主站</button>
+      <button id="online">Online 测试</button>
+      <button id="disconnect_save" class="primary" title="请求从站进入 PRE_OP，触发固件保存待写入的零点" disabled>断开并保存</button>
+    </div>
+    <div class="body">
+      <section class="wizard">
+        <div class="fingers" id="fingers"></div>
+        <div class="stepbar">
+          <button id="prev" title="上一步">‹</button>
+          <div class="segments" id="segments"></div>
+          <button id="next" title="下一步">›</button>
+          <span id="page"></span>
+        </div>
+        <div class="imgwrap"><a id="image-link" target="_blank" rel="noopener" title="点击查看原尺寸"><img id="image" alt="标定姿势示意图"></a></div>
+        <p id="prompt"></p>
+        <div class="actions">
+          <button id="calibrate" class="primary">校准该关节</button>
+          <button id="verify">验证</button>
+        </div>
+        <div id="calresult" class="note">等待操作。</div>
+      </section>
+      <section class="viewer">
+        <h2>实时三维视图</h2>
+        <div id="view3d"></div>
+      </section>
+    </div>
+    </div>
+  </div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const deg = 1.5;
+  const FINGERS = ['大拇指', '食指', '中指', '无名指', '小指'];
+  let steps = [];
+  let index = 0;
+  let finger = 0;
+  let busy = false;
+  let discoveryBusy = false;
+  let linked = false;
+  let targetInitialized = false;
+  let sideTouched = false;
+  let selectedGloveType = null;
+  let modelLoading = false;
+  let changeViewer = async () => {};
+
+  function addOption(select, value, label, disabled = false) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    option.disabled = disabled;
+    select.appendChild(option);
+  }
+
+  function updateDiscoveryControls() {
+    const locked = linked || busy || discoveryBusy || modelLoading;
+    $('scan-interfaces').disabled = locked;
+    $('interface').disabled = locked;
+    $('slave').disabled = locked;
+    $('side').disabled = locked;
+    $('scan-slaves').disabled = locked || !$('interface').value;
+    $('connect').disabled = locked || !$('interface').value || !$('slave').value;
+  }
+
+  function discoveryMessage(message, failed = false) {
+    $('discovery-message').textContent = message;
+    $('discovery-message').className = failed ? 'fail' : '';
+  }
+
+  $('interface').onchange = () => {
+    $('slave').replaceChildren();
+    addOption($('slave'), '', '请重新扫描手套从站');
+    discoveryMessage('网卡已更改，请扫描 Slave。');
+    updateDiscoveryControls();
+  };
+  $('slave').onchange = updateDiscoveryControls;
+  $('side').onchange = () => { sideTouched = true; updateDiscoveryControls(); changeViewer(); };
+
+  $('scan-interfaces').onclick = async () => {
+    discoveryBusy = true;
+    updateDiscoveryControls();
+    discoveryMessage('正在扫描网卡…');
+    try {
+      const result = await api('/api/interfaces');
+      const previous = $('interface').value;
+      $('interface').replaceChildren();
+      addOption($('interface'), '', '请选择网卡');
+      result.interfaces.forEach(adapter => addOption($('interface'), adapter.name,
+        adapter.description && adapter.description !== adapter.name ? `${adapter.name} · ${adapter.description}` : adapter.name));
+      $('interface').value = previous;
+      if ($('interface').value !== previous) $('interface').onchange();
+      discoveryMessage(result.interfaces.length ? `找到 ${result.interfaces.length} 个网卡，请选择后扫描 Slave。` : '未找到网卡。');
+    } catch (error) {
+      discoveryMessage('扫描网卡失败：' + error.message, true);
+    } finally {
+      discoveryBusy = false;
+      updateDiscoveryControls();
+    }
+  };
+
+  $('scan-slaves').onclick = async () => {
+    const selectedInterface = $('interface').value;
+    if (!selectedInterface) return;
+    discoveryBusy = true;
+    updateDiscoveryControls();
+    $('slave').replaceChildren();
+    addOption($('slave'), '', '请选择手套从站');
+    discoveryMessage('正在扫描 Slave…');
+    try {
+      const result = await api('/api/slaves/scan', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({interface: selectedInterface})});
+      result.slaves.forEach(slave => addOption($('slave'), String(slave.slave_id),
+        `#${slave.slave_id} ${slave.name} · ${slave.is_glove ? '手套' : '非手套设备'}`, !slave.is_glove));
+      const gloves = result.slaves.filter(slave => slave.is_glove);
+      if (gloves.length === 1) $('slave').value = String(gloves[0].slave_id);
+      discoveryMessage(`发现 ${result.slaves.length} 个从站，其中 ${gloves.length} 个手套从站。`);
+    } catch (error) {
+      discoveryMessage('扫描 Slave 失败：' + error.message, true);
+    } finally {
+      discoveryBusy = false;
+      updateDiscoveryControls();
+    }
+  };
+
+  async function api(path, opt = {}) {
+    const response = await fetch(path, opt);
+    const json = await response.json();
+    if (!response.ok || json.ok === false) {
+      throw Error(json.error || json.message || ('HTTP ' + response.status));
+    }
+    return json;
+  }
+
+  function note(id, value, kind = '') {
+    const element = $(id);
+    element.textContent = value;
+    element.className = 'note' + (kind ? ' ' + kind : '');
+  }
+
+  function render() {
+    document.querySelectorAll('#fingers button').forEach((b, i) => {
+      b.className = i === finger ? 'active' : '';
+      b.disabled = busy;
+    });
+    const segs = $('segments').children;
+    for (let i = 0; i < segs.length; ++i) {
+      segs[i].className = i < index ? 'done' : (i === index ? 'now' : '');
+    }
+    const step = steps[index];
+    $('page').textContent = step ? `第 ${index + 1} / ${steps.length} 步` : '';
+    if (!step) return;
+    $('image').src = step.image_url;
+    $('image').alt = step.prompt;
+    $('image-link').href = step.image_url;
+    $('prompt').textContent = step.prompt;
+    $('prev').disabled = busy || index === 0;
+    $('next').disabled = busy || index === steps.length - 1;
+    $('calibrate').disabled = busy || modelLoading;
+    $('verify').disabled = busy || modelLoading;
+  }
+
+  function setBusy(value) {
+    busy = value;
+    $('disconnect_save').disabled = !linked || busy;
+    render();
+    updateDiscoveryControls();
+  }
+
+  async function refresh() {
+    try {
+      const status = await api('/api/status');
+      const chip = $('state');
+      chip.className = 'chip ' + (status.linked ? 'chip-on' : 'chip-off');
+      chip.innerHTML = '<span class="dot"></span>' +
+        (status.linked ? `已连接 · ${status.online_count}/50 online` : '未连接');
+      linked = status.linked;
+      if (!targetInitialized || status.linked) {
+        if (status.side && (!sideTouched || status.linked)) {
+          const changed = $('side').value !== status.side;
+          $('side').value = status.side;
+          if (changed) changeViewer();
+        }
+        if (status.interface && (!$('interface').value || status.linked)) {
+          if (!Array.from($('interface').options).some(option => option.value === status.interface)) {
+            addOption($('interface'), status.interface, status.interface);
+          }
+          $('interface').value = status.interface;
+        }
+        if (status.slave_id && (!$('slave').value || status.linked)) {
+          if (!Array.from($('slave').options).some(option => option.value === String(status.slave_id))) {
+            addOption($('slave'), String(status.slave_id), `从站 #${status.slave_id}`);
+          }
+          $('slave').value = String(status.slave_id);
+        }
+        targetInitialized = true;
+      }
+      updateDiscoveryControls();
+      $('disconnect_save').disabled = !status.linked || busy;
+      $('online').disabled = !status.linked || busy;
+    } catch (error) {
+      $('connmsg').textContent = '状态读取失败：' + error.message;
+      $('connmsg').className = 'fail';
+    }
+  }
+
+  async function connected() {
+    const status = await api('/api/status');
+    if (!status.linked) throw Error('EtherCAT 主站未连接');
+    if (status.side && status.side !== $('side').value) throw Error('所选手侧与当前连接不一致');
+    return status;
+  }
+
+  async function waitCommand(id) {
+    const end = Date.now() + 5000;
+    while (Date.now() < end) {
+      const command = await api('/api/calibration');
+      if (command.request_id !== id) throw Error('校准请求已被替换');
+      if (command.state === 'applied') return command;
+      if (['failed', 'rate_limited', 'timeout'].includes(command.state)) {
+        throw Error('校准失败：' + command.state);
+      }
+      await new Promise(resolve => setTimeout(resolve, 80));
+    }
+    throw Error('等待校准响应超时');
+  }
+
+  $('connect').onclick = async () => {
+    setBusy(true);
+    try {
+      const result = await api('/api/master/connect', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({interface: $('interface').value, slave_id: Number($('slave').value), side: $('side').value})});
+      $('connmsg').textContent = result.message;
+      $('connmsg').className = 'pass';
+    } catch (error) {
+      $('connmsg').textContent = '连接失败：' + error.message;
+      $('connmsg').className = 'fail';
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+
+  $('disconnect_save').onclick = async () => {
+    if (!confirm('断开总线时，固件会保存待写入的编码器零点。是否继续？')) return;
+    setBusy(true);
+    try {
+      const result = await api('/api/master/disconnect', {method: 'POST'});
+      linked = false;
+      $('connmsg').textContent = result.message;
+      $('connmsg').className = 'pass';
+    } catch (error) {
+      $('connmsg').textContent = '断开失败：' + error.message;
+      $('connmsg').className = 'fail';
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+
+  $('online').onclick = async () => {
+    setBusy(true);
+    try {
+      await connected();
+      const encoders = await api('/api/encoders');
+      const offline = encoders.encoders.filter(encoder => !encoder.online);
+      if (offline.length) {
+        throw Error('离线：' + offline.map(encoder => `#${encoder.index} (SPI${encoder.spi}/ENC${encoder.encoder})`).join(', '));
+      }
+      $('connmsg').textContent = 'Online 测试通过：50/50 全部 online。';
+      $('connmsg').className = 'pass';
+    } catch (error) {
+      $('connmsg').textContent = 'Online 测试失败：' + error.message;
+      $('connmsg').className = 'fail';
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+
+  $('calibrate').onclick = async () => {
+    const step = steps[index];
+    if (!step) return;
+    setBusy(true);
+    try {
+      await connected();
+      const result = await api('/api/calibration', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({spi: finger, encoder: step.encoder})
+      });
+      await waitCommand(result.request_id);
+      note('calresult', `校准成功：${FINGERS[finger]} 关节 ${step.encoder} 已应用。请保持姿势后验证。`, 'pass');
+    } catch (error) {
+      note('calresult', '校准失败：' + error.message, 'fail');
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+
+  $('verify').onclick = async () => {
+    const step = steps[index];
+    if (!step) return;
+    setBusy(true);
+    try {
+      await connected();
+      const encoders = await api('/api/encoders');
+      const encoder = encoders.encoders.find(value => value.spi === finger && value.encoder === step.encoder);
+      if (!encoder) throw Error('未找到目标编码器');
+      if (!encoder.online) throw Error(`SPI${finger}/ENC${step.encoder} offline`);
+      if (Math.abs(encoder.angle_deg) > deg) {
+        throw Error(`当前 ${encoder.angle_deg.toFixed(3)}°，不在 ±${deg}° 内`);
+      }
+      note('calresult', `验证成功：${encoder.angle_deg.toFixed(3)}°。`, 'pass');
+      if (index + 1 < steps.length) {
+        index++;
+        render();
+      }
+    } catch (error) {
+      note('calresult', '验证失败：' + error.message, 'fail');
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+
+  $('prev').onclick = () => {
+    if (index) {
+      index--;
+      render();
+    }
+  };
+  $('next').onclick = () => {
+    if (index + 1 < steps.length) {
+      index++;
+      render();
+    }
+  };
+
+  FINGERS.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    // The step table is shared across fingers (spi comes from this selector),
+    // so switching fingers restarts the wizard at the first step.
+    b.onclick = () => {
+      if (busy || i === finger) return;
+      finger = i;
+      index = 0;
+      render();
+      note('calresult', `已切换到${name}，从第 1 步开始。`);
+    };
+    $('fingers').appendChild(b);
+  });
+
+  async function startCalibration(config) {
+    try {
+      steps = (await api(config.calibration_table_url)).steps;
+      if (!steps.length) throw Error('标定表为空');
+      const segments = $('segments');
+      for (let i = 0; i < steps.length; ++i) segments.appendChild(document.createElement('i'));
+      render();
+    } catch (error) {
+      note('calresult', '读取标定表失败：' + error.message, 'fail');
+    }
+  }
+  refresh();
+  setInterval(refresh, 1000);
+</script>
+<script type="importmap">
+  { "imports": { "three": "/vendor/three.module.js" } }
+</script>
+<script type="module">
+  import { createGloveViewer } from '/viz/viewer.js';
+  let viewer = null;
+  let generation = 0;
+  changeViewer = async () => {
+    if (!selectedGloveType) return null;
+    const current = ++generation;
+    const handSide = $('side').value;
+    modelLoading = true;
+    updateDiscoveryControls();
+    $('calibrate').disabled = $('verify').disabled = true;
+    try {
+      const config = await api(`/api/viz/model?glove_type=${selectedGloveType}&side=${handSide}`);
+      if (current !== generation) return null;
+      viewer?.dispose();
+      document.querySelector('h1').textContent = 'EC Glove 编码器标定 · ' + config.label;
+      viewer = createGloveViewer($('view3d'), {gloveType: selectedGloveType, modelConfig: config});
+      return config;
+    } catch (error) {
+      if (current === generation) discoveryMessage('加载手侧模型失败：' + error.message, true);
+      return null;
+    } finally {
+      if (current === generation) {
+        modelLoading = false;
+        render();
+        updateDiscoveryControls();
+      }
+    }
+  };
+  document.querySelectorAll('[data-glove-type]').forEach(button => {
+    button.onclick = async () => {
+      const buttons = document.querySelectorAll('[data-glove-type]');
+      buttons.forEach(b => b.disabled = true);
+      selectedGloveType = button.dataset.gloveType;
+      const config = await changeViewer();
+      if (config) {
+        $('model-choice').hidden = true;
+        $('calibration-ui').hidden = false;
+        startCalibration(config);
+      } else {
+        buttons.forEach(b => b.disabled = false);
+      }
+    };
+  });
+</script>
+</body>
+</html>

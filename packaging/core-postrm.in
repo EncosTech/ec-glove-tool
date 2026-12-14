@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+case "${1:-}" in
+  remove|purge|disappear) ldconfig ;;
+esac
+# Personal calibration state is deliberately retained, including on purge.

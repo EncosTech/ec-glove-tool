@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {"encoder": 0, "image_url": "/cali/0(2).jpg", "prompt": "大拇指为保持如下图90度，其他四个手指为指向正前方（指尖方向）"},
+    {"encoder": 1, "image_url": "/cali/1(2).jpg", "prompt": "将该关节压到底"},
+    {"encoder": 2, "image_url": "/cali/2(2).jpg", "prompt": "保持如图所示两段平行，可使用三颗螺丝在同一直线上为特征"},
+    {"encoder": 3, "image_url": "/cali/3(2).jpg", "prompt": "将长段背板压至限位（指根方向段）"},
+    {"encoder": 4, "image_url": "/cali/4(2).jpg", "prompt": "将长段背板压制限位（指尖方向）"},
+    {"encoder": 5, "image_url": "/cali/5(2).jpg", "prompt": "将如图所示关节收缩到限位"},
+    {"encoder": 6, "image_url": "/cali/6(2).jpg", "prompt": "将中段背板压至限位（指根方向）"},
+    {"encoder": 7, "image_url": "/cali/7(2).jpg", "prompt": "将中段背板压至限位（指尖方向）"},
+    {"encoder": 8, "image_url": "/cali/8(2).jpg", "prompt": "将末端如图所示关节收缩至限位"},
+    {"encoder": 9, "image_url": "/cali/9(2).jpg", "prompt": "将短段背板压缩至限位"}
+  ]
+}

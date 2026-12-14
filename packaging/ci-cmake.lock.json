@@ -1,0 +1,11 @@
+{
+  "version": "3.28.4",
+  "amd64": {
+    "url": "https://files.pythonhosted.org/packages/2f/a1/aed90f63609db7af7bbd9a6ad8bcc28b710ed58db3ebf0e7c92ce1d04f26/cmake-3.28.4-py2.py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "sha256": "bc06b483cb2bcaf78184e66ac7fd0f3bbe4ed9a690369b1e4897b19568d566dd"
+  },
+  "arm64": {
+    "url": "https://files.pythonhosted.org/packages/42/97/7fdfaed0de840f9812fde45d1d8f5044f435de8bcb5e32d14560a93d4bd5/cmake-3.28.4-py2.py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+    "sha256": "58e8de07e5f1b6dae1b211ce6c7ddfa0aa2fac30676947902c31919c74d765f3"
+  }
+}

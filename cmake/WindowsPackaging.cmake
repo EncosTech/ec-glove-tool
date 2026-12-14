@@ -1,0 +1,13 @@
+install(DIRECTORY "${EC_GLOVE_DEPS_PREFIX}/share/ec-glove-third-party/" DESTINATION licenses COMPONENT windows_tool)
+install(FILES thirdparty/SOEM/LICENSE.md DESTINATION licenses/SOEM COMPONENT windows_tool)
+install(FILES thirdparty/cpp-httplib/LICENSE DESTINATION licenses/cpp-httplib COMPONENT windows_tool)
+install(FILES docs/windows.md DESTINATION . COMPONENT windows_tool)
+execute_process(COMMAND git rev-parse --short=12 HEAD WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  OUTPUT_VARIABLE revision OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+set(CPACK_GENERATOR ZIP)
+set(CPACK_ARCHIVE_COMPONENT_INSTALL ON)
+set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
+set(CPACK_COMPONENTS_ALL windows_tool)
+set(CPACK_PACKAGE_FILE_NAME "ec-glove-tool-${PROJECT_VERSION}-windows-amd64-${revision}")
+set(CPACK_PACKAGE_CHECKSUM SHA256)
+include(CPack)

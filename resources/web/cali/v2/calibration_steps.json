@@ -1,0 +1,54 @@
+{
+  "steps": [
+    {
+      "encoder": 0,
+      "image_url": "/cali/v2/joint0.png",
+      "prompt": "根关节置于活动范围中点，指向正前；拇指与其余四指分别按图摆放。"
+    },
+    {
+      "encoder": 1,
+      "image_url": "/cali/v2/joint1.png",
+      "prompt": "将图示两段外骨骼贴紧，保持该姿态进行校准。"
+    },
+    {
+      "encoder": 2,
+      "image_url": "/cali/v2/joint2.png",
+      "prompt": "将图示两段外骨骼贴紧，保持该姿态进行校准。"
+    },
+    {
+      "encoder": 3,
+      "image_url": "/cali/v2/joint3.png",
+      "prompt": "手指关节顶住图示背板，将背板压至限位，保持该姿态进行校准。"
+    },
+    {
+      "encoder": 4,
+      "image_url": "/cali/v2/joint4.png",
+      "prompt": "将图示两段外骨骼贴紧，保持该姿态进行校准。"
+    },
+    {
+      "encoder": 5,
+      "image_url": "/cali/v2/joint5.png",
+      "prompt": "将图示两段外骨骼贴紧，保持该姿态进行校准。"
+    },
+    {
+      "encoder": 6,
+      "image_url": "/cali/v2/joint6.png",
+      "prompt": "手指关节顶住图示背板，将背板压至限位，保持该姿态进行校准。"
+    },
+    {
+      "encoder": 7,
+      "image_url": "/cali/v2/joint7.png",
+      "prompt": "将图示两段外骨骼贴紧，保持该姿态进行校准。"
+    },
+    {
+      "encoder": 8,
+      "image_url": "/cali/v2/joint8.png",
+      "prompt": "将图示两段外骨骼贴紧，保持该姿态进行校准。"
+    },
+    {
+      "encoder": 9,
+      "image_url": "/cali/v2/joint9.png",
+      "prompt": "手指关节顶住图示背板，将背板压至限位，保持该姿态进行校准。"
+    }
+  ]
+}

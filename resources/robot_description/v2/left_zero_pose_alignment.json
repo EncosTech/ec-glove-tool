@@ -1,0 +1,217 @@
+{
+  "reference_frame": "left_glove_wrist_link",
+  "angle_units": "radians",
+  "notes": "Shared right-hand finger template. Thumb frames 2-10 point along negative wrist Z; other four fingers frames 2-10 point along negative wrist Y. Mount positions preserved.",
+  "fingers": {
+    "thumb": {
+      "joint": "thumb_base_joint",
+      "xyz": "-0.031042 -0.067711 -0.0625",
+      "old_rpy_rad": [
+        1.5708,
+        -0.097421,
+        -0.7854
+      ],
+      "new_rpy_rad": [
+        1.5707938178501224,
+        2.682840258394492e-06,
+        -0.7853989287201603
+      ],
+      "target_axis_in_wrist": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "verified_frames": [
+        "thumb2_Link",
+        "thumb3_Link",
+        "thumb4_Link",
+        "thumb5_Link",
+        "thumb6_Link",
+        "thumb7_Link",
+        "thumb8_Link",
+        "thumb9_Link",
+        "thumb10_Link"
+      ],
+      "mount_rotation_deg": 5.580520314994035,
+      "max_parallel_error_deg": 1.4787793334710982e-06,
+      "pre_shared_template_rpy_rad": [
+        1.5707780264583,
+        -2.25489997409678e-05,
+        -0.785398928563303
+      ],
+      "template_change_correction_deg": 0.0017054658044173446
+    },
+    "fore": {
+      "joint": "fore_base_joint",
+      "xyz": "0.063 -0.038669 0.006",
+      "old_rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "new_rpy_rad": [
+        -2.5089447743255396e-06,
+        -4.706457445990964e-12,
+        -2.682840258231177e-06
+      ],
+      "target_axis_in_wrist": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "verified_frames": [
+        "fore2_Link",
+        "fore3_Link",
+        "fore4_Link",
+        "fore5_Link",
+        "fore6_Link",
+        "fore7_Link",
+        "fore8_Link",
+        "fore9_Link",
+        "fore10_Link"
+      ],
+      "mount_rotation_deg": 0.00021045823441599067,
+      "max_parallel_error_deg": 1.4787793334710982e-06,
+      "previous_applied_rpy_rad": [
+        -1.925553465675911e-06,
+        -1.925559488746842e-06,
+        1.5707931987513568
+      ],
+      "pre_shared_template_rpy_rad": [
+        -1.92555948880354e-06,
+        -3.0115909765982e-12,
+        -3.12804353958484e-06
+      ],
+      "template_change_correction_deg": 4.2069474419987765e-05
+    },
+    "middle": {
+      "joint": "middle_base_joint",
+      "xyz": "0.064 -0.012669 0.006",
+      "old_rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "new_rpy_rad": [
+        -2.50894477432824e-06,
+        -3.700151296470722e-12,
+        -2.682840258231177e-06
+      ],
+      "target_axis_in_wrist": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "verified_frames": [
+        "middle2_Link",
+        "middle3_Link",
+        "middle4_Link",
+        "middle5_Link",
+        "middle6_Link",
+        "middle7_Link",
+        "middle8_Link",
+        "middle9_Link",
+        "middle10_Link"
+      ],
+      "mount_rotation_deg": 0.00021045823441599067,
+      "max_parallel_error_deg": 8.537736462515939e-07,
+      "previous_applied_rpy_rad": [
+        -2.3728101896658416e-06,
+        -2.372816842788339e-06,
+        1.5707935228377
+      ],
+      "pre_shared_template_rpy_rad": [
+        -2.37281684290159e-06,
+        -3.32667227098682e-12,
+        -2.80395719671013e-06
+      ],
+      "template_change_correction_deg": 1.0491346209810032e-05
+    },
+    "ring": {
+      "joint": "ring_base_joint",
+      "xyz": "0.06 0.009331 0.006",
+      "old_rpy_rad": [
+        0.0,
+        0.0,
+        0.0060241
+      ],
+      "new_rpy_rad": [
+        -2.5089448005128316e-06,
+        9.756326413423722e-09,
+        -2.6828402582311774e-06
+      ],
+      "target_axis_in_wrist": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "verified_frames": [
+        "ring2_Link",
+        "ring3_Link",
+        "ring4_Link",
+        "ring5_Link",
+        "ring6_Link",
+        "ring7_Link",
+        "ring8_Link",
+        "ring9_Link",
+        "ring10_Link"
+      ],
+      "mount_rotation_deg": 0.3452547642957807,
+      "max_parallel_error_deg": 8.537736462515939e-07,
+      "previous_applied_rpy_rad": [
+        -3.239478783667593e-06,
+        -3.220027959827121e-06,
+        1.570794595270476
+      ],
+      "pre_shared_template_rpy_rad": [
+        -3.23948437605316e-06,
+        9.75471392550276e-09,
+        -1.7315244205123e-06
+      ],
+      "template_change_correction_deg": 6.872745277499532e-05
+    },
+    "pinky": {
+      "joint": "pinky_base_joint",
+      "xyz": "0.059 0.029331 0.006",
+      "old_rpy_rad": [
+        0.0,
+        0.0,
+        0.044999
+      ],
+      "new_rpy_rad": [
+        -2.5089449018398865e-06,
+        4.7524902235807076e-08,
+        -2.68284025823118e-06
+      ],
+      "target_axis_in_wrist": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "verified_frames": [
+        "pinky2_Link",
+        "pinky3_Link",
+        "pinky4_Link",
+        "pinky5_Link",
+        "pinky6_Link",
+        "pinky7_Link",
+        "pinky8_Link",
+        "pinky9_Link",
+        "pinky10_Link"
+      ],
+      "mount_rotation_deg": 2.5784249727541306,
+      "max_parallel_error_deg": 1.7075472925031877e-06,
+      "previous_applied_rpy_rad": [
+        -2.112093414052829e-06,
+        -2.0191333991448346e-06,
+        1.5707933215542225
+      ],
+      "pre_shared_template_rpy_rad": [
+        -2.11209962487055e-06,
+        4.75260306664893e-08,
+        -3.00524067399677e-06
+      ],
+      "template_change_correction_deg": 2.9352931658318245e-05
+    }
+  }
+}

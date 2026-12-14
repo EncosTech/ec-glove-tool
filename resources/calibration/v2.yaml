@@ -1,0 +1,127 @@
+# Version-level URDF joint angles at encoder zero. Shared by both hands and all users.
+# Converted from the publisher screenshot in radians without rounding to integer degrees.
+# Apply AFTER reversing zero-based CS 3, 6, 9:
+# urdf_angle_rad = sign(cs) * pdo_angle_rad + offset_deg * pi / 180
+# SPI rows: thumb, fore, middle, ring, pinky. Columns: zero-based CS 0..9.
+glove_type: v2
+angle_units: degrees
+offsets:
+  - [0.0, 74, -56, -62, 43.0, -41.0, -59, 51, -36.0, -65.0]
+  - [0.0, 69.5, -52, -65, 43.0, -41.0, -61.5, 51, -34.25, -65.0]
+  - [0.0, 69.5, -52, -65, 43.0, -41.0, -61.5, 51, -34.25, -65.0]
+  - [0.0, 69.5, -52, -65, 43.0, -41.0, -61.5, 51, -34.25, -65.0]
+  - [0.0, 59.5, -58, -55, 44, -24, -80, 23, -14.5, -85.0]
+# Local coordinates in each finger's short_back_bone, in metres.
+# Applied on a new finger-length fit. Existing fits retain their saved coordinates.
+fixed_tip_defaults:
+  left:
+    thumb: [0.011268353069863197, 0, -0.0033999088693770913]
+    index: [0.011268353069863197, 0, -0.0033999088693770913]
+  right:
+    thumb: [0.011268353069863197, 0, -0.0033999088693770913]
+    index: [0.011268353069863197, 0, -0.0033999088693770913]
+
+# Baseline geometry for a new personal file. Coordinates and lengths are in metres.
+default_geometry:
+  left:
+    thumb:
+      mcp_point: [-0.004402353208086753, -0.03100439411061779, -0.06110790386193418]
+      pip_point: [0.018856988682522592, -0.05719219223460027, -0.05693419749972038]
+      dip_point: [0.05461662894203918, -0.05821391303640694, -0.05202080576491823]
+      mcp_long_back_axis_offset: -0.03119114878930057
+      pip_in_long_back_bone: [0.00655398609618939, 6.249142673383362e-09, -1.6817839167734133e-18]
+      dip_in_middle_back_bone: [0.007948451098184773, 1.5178830414797062e-18, 3.06287113727155e-18]
+      long_segment_length: 0.04622
+      middle_segment_length: 0.03157
+      short_segment_length: 0.02734
+    index:
+      mcp_point: [0.0730407946961333, -0.03964448820036384, -0.042984056625468225]
+      pip_point: [0.1230054624783923, -0.03939329273352514, -0.028900221083903763]
+      dip_point: [0.13151374755779083, -0.03953850647503092, -0.045282237163041694]
+      mcp_long_back_axis_offset: -0.021584881365653133
+      pip_in_long_back_bone: [0.024552088713208256, 6.2491426809157565e-09, -5.800481622797449e-18]
+      dip_in_middle_back_bone: [0.019044241309940774, -4.246166238418457e-18, 1.474514954580286e-17]
+      long_segment_length: 0.03978
+      middle_segment_length: 0.02238
+      short_segment_length: 0.01966
+    middle:
+      mcp_point: [0.08129822272316646, -0.013288501007260832, -0.03454994378425716]
+      pip_point: [0.1204879324562477, -0.007847213465993503, -0.06342165065563238]
+      dip_point: [0.12066563951391039, -0.007832991075923695, -0.05827408916808745]
+      mcp_long_back_axis_offset: -0.01020080788213243
+      pip_in_long_back_bone: [0.047623530857044204, 6.249142670213778e-09, 0]
+      dip_in_middle_back_bone: [0.019105607407638343, -3.1290323513859914e-18, 9.324138683375338e-18]
+      long_segment_length: 0.04463
+      middle_segment_length: 0.02633
+      short_segment_length: 0.02135
+    ring:
+      mcp_point: [0.07929038453467449, 0.010679552626049155, -0.03411971180542815]
+      pip_point: [0.11880256781336562, 0.015315705398334682, -0.02991611532355636]
+      dip_point: [0.11888657690121048, 0.015323860960422542, -0.05513057815264698]
+      mcp_long_back_axis_offset: -0.02097602554579097
+      pip_in_long_back_bone: [0.019710528664845826, 6.249142678515814e-09, -4.336808689942018e-18]
+      dip_in_middle_back_bone: [0.018003019800830425, -2.547554159263265e-18, 5.698837669126933e-18]
+      long_segment_length: 0.04137
+      middle_segment_length: 0.02565
+      short_segment_length: 0.02125
+    little:
+      mcp_point: [0.06780715104594226, 0.03177728288673898, -0.02398720877451805]
+      pip_point: [0.10544422577717298, 0.036277805709418645, -0.0380332391993113]
+      dip_point: [0.1045557868390383, 0.03615073868988242, -0.056881888821187845]
+      mcp_long_back_axis_offset: -0.023796819431647406
+      pip_in_long_back_bone: [0.016589366167941405, -2.909607804655275e-18, 8.673617379884035e-18]
+      dip_in_middle_back_bone: [0.012404127443146375, 1.0265642274028095e-18, -4.662069341687669e-18]
+      long_segment_length: 0.03274
+      middle_segment_length: 0.01811
+      short_segment_length: 0.01969
+  right:
+    thumb:
+      mcp_point: [-0.032782007604407824, -0.004692162252903029, -0.06536921658970164]
+      pip_point: [-0.05358852369845686, 0.02098821052371941, -0.06370847933014331]
+      dip_point: [-0.050762130174756136, 0.05270495639355617, -0.061447907000563205]
+      mcp_long_back_axis_offset: -0.023264987921829093
+      pip_in_long_back_bone: [0.009196777379111197, 6.249142677720171e-09, 3.542291785417484e-18]
+      dip_in_middle_back_bone: [0.010264784807414152, 1.6263032587282567e-18, 2.656295322589486e-18]
+      long_segment_length: 0.04622
+      middle_segment_length: 0.03157
+      short_segment_length: 0.02734
+    index:
+      mcp_point: [-0.040510603841892506, 0.07606215767506865, -0.03634224671333632]
+      pip_point: [-0.0413657137456335, 0.11603546342405152, -0.0493160396425507]
+      dip_point: [-0.041400106657111316, 0.11679621335246781, -0.059708691829225724]
+      mcp_long_back_axis_offset: -0.01571537723438576
+      pip_in_long_back_bone: [0.028399131458946552, 6.249142673200603e-09, -1.734723475976807e-18]
+      dip_in_middle_back_bone: [0.006850191046399864, -9.053561287564342e-18, 7.589415207398531e-18]
+      long_segment_length: 0.03978
+      middle_segment_length: 0.02238
+      short_segment_length: 0.01966
+    middle:
+      mcp_point: [-0.013182254808282633, 0.08066539286528117, -0.037254040516633787]
+      pip_point: [-0.008684084782574243, 0.12598216278010305, -0.050184391536216955]
+      dip_point: [-0.008938140993529011, 0.12230819706061452, -0.06837845565703105]
+      mcp_long_back_axis_offset: -0.021666655601346983
+      pip_in_long_back_bone: [0.023695227310967064, 6.249142674832053e-09, 0]
+      dip_in_middle_back_bone: [0.014510446305029269, -1.4427452633578394e-18, -4.336808689942018e-18]
+      long_segment_length: 0.04463
+      middle_segment_length: 0.02633
+      short_segment_length: 0.02135
+    ring:
+      mcp_point: [0.01027357993655053, 0.07666842095178941, -0.03733867177074756]
+      pip_point: [0.01710409220426752, 0.11142040445994374, -0.0475963752484098]
+      dip_point: [0.016449878881297408, 0.10725558383735523, -0.06897192131217379]
+      mcp_long_back_axis_offset: -0.017407350423226404
+      pip_in_long_back_bone: [0.016029312790023377, 6.249142675516573e-09, -6.938893903907228e-18]
+      dip_in_middle_back_bone: [0.009063915632094542, 7.102255457441551e-19, 6.505213034913027e-19]
+      long_segment_length: 0.04137
+      middle_segment_length: 0.02565
+      short_segment_length: 0.02125
+    little:
+      mcp_point: [0.030243333597661612, 0.06528991629326235, -0.03204280278370018]
+      pip_point: [0.04089389453069199, 0.09443281453102, -0.045236085652057084]
+      dip_point: [0.03952053544815899, 0.09033651932405161, -0.06348842700674101]
+      mcp_long_back_axis_offset: -0.020496977828833342
+      pip_in_long_back_bone: [0.013304711546188532, 4.313027247331118e-18, -6.071532165918825e-18]
+      dip_in_middle_back_bone: [0.009471735341641562, -7.718031866483176e-18, -1.734723475976807e-18]
+      long_segment_length: 0.03274
+      middle_segment_length: 0.01811
+      short_segment_length: 0.01969

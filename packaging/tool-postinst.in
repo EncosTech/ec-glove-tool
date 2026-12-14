@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+case "${1:-}" in
+  configure)
+    # chown clears file capabilities, so always apply setcap last.
+    chown root:root /usr/bin/ec-glove-tool
+    chmod 0755 /usr/bin/ec-glove-tool
+    if ! setcap cap_net_raw,cap_net_admin=ep /usr/bin/ec-glove-tool; then
+      echo 'ec-glove-tool installed, but network capability authorization failed.' >&2
+      echo 'Repair with: sudo setcap cap_net_raw,cap_net_admin=ep /usr/bin/ec-glove-tool' >&2
+      echo 'Until repaired, an administrator can run the tool with sudo.' >&2
+    fi
+    ;;
+esac
+# Only the tool receives capabilities. SDK libraries and demos never do.

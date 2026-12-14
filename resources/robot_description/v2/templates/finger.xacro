@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="glove_back_bone" params="finger segment parent offset">
+    <link name="${finger}_${segment}_back_bone" />
+    <joint name="${finger}_${segment}_back_bone_joint" type="fixed">
+      <parent link="${parent}" />
+      <child link="${finger}_${segment}_back_bone" />
+      <origin xyz="${offset} 0 -0.004" rpy="${-pi / 2} 0 ${pi / 2}" />
+    </joint>
+  </xacro:macro>
+  <xacro:include filename="thumb.xacro" />
+  <xacro:include filename="index.xacro" />
+  <xacro:include filename="pinky.xacro" />
+  <xacro:macro name="glove_finger" params="finger parent thumb_template:='index'">
+    <xacro:property name="original_thumb" value="${finger == 'thumb' and thumb_template == 'thumb'}" />
+    <xacro:if value="${original_thumb}">
+      <xacro:glove_thumb_finger finger="${finger}" parent="${parent}" />
+    </xacro:if>
+    <xacro:if value="${finger in ['fore', 'middle', 'ring'] or (finger == 'thumb' and thumb_template == 'index')}">
+      <xacro:glove_index_finger finger="${finger}" parent="${parent}" />
+    </xacro:if>
+    <xacro:if value="${finger == 'pinky'}">
+      <xacro:glove_pinky_finger finger="${finger}" parent="${parent}" />
+    </xacro:if>
+    <xacro:glove_back_bone finger="${finger}" segment="long" parent="${finger}4_Link" offset="${0.022 if original_thumb else 0.016}" />
+    <xacro:glove_back_bone finger="${finger}" segment="middle" parent="${finger}7_Link" offset="${0.015 if original_thumb else 0.017}" />
+    <xacro:glove_back_bone finger="${finger}" segment="short" parent="${finger}10_Link" offset="${0.014 if original_thumb else 0.016}" />
+  </xacro:macro>
+</robot>

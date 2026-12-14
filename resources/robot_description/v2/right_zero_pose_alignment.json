@@ -1,0 +1,161 @@
+{
+  "reference_frame": "right_glove_wrist_link",
+  "angle_units": "radians",
+  "notes": "Root mount rotation only. Antiparallel axes count as parallel. Thumb linkage frames 5 and 8 are not fingertip frames.",
+  "fingers": {
+    "thumb": {
+      "joint": "thumb_base_joint",
+      "xyz": "-0.067537 -0.031215 -0.0664",
+      "old_rpy_rad": [
+        -1.5708,
+        -0.071254,
+        2.3562
+      ],
+      "new_rpy_rad": [
+        -1.5707988357396712,
+        -2.6828402581724475e-06,
+        2.3561999585017785
+      ],
+      "target_axis_in_wrist": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "verified_frames": [
+        "thumb4_Link",
+        "thumb7_Link",
+        "thumb10_Link"
+      ],
+      "mount_rotation_deg": 4.082399758545269,
+      "max_parallel_error_deg": 0.0
+    },
+    "fore": {
+      "joint": "fore_base_joint",
+      "xyz": "-0.038669 0.063 0.0021",
+      "old_rpy_rad": [
+        0.0,
+        0.0,
+        1.5456
+      ],
+      "new_rpy_rad": [
+        -2.5089446894499545e-06,
+        -3.161313344435257e-08,
+        1.5707936439546382
+      ],
+      "target_axis_in_wrist": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "verified_frames": [
+        "fore2_Link",
+        "fore3_Link",
+        "fore4_Link",
+        "fore5_Link",
+        "fore6_Link",
+        "fore7_Link",
+        "fore8_Link",
+        "fore9_Link",
+        "fore10_Link"
+      ],
+      "mount_rotation_deg": 1.4434894763125248,
+      "max_parallel_error_deg": 1.2074182697257333e-06
+    },
+    "middle": {
+      "joint": "middle_base_joint",
+      "xyz": "-0.012669 0.064 0.0021",
+      "old_rpy_rad": [
+        0.0,
+        0.0,
+        1.5708
+      ],
+      "new_rpy_rad": [
+        -2.508944774382016e-06,
+        1.2425616091604752e-12,
+        1.5707936439546384
+      ],
+      "target_axis_in_wrist": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "verified_frames": [
+        "middle2_Link",
+        "middle3_Link",
+        "middle4_Link",
+        "middle5_Link",
+        "middle6_Link",
+        "middle7_Link",
+        "middle8_Link",
+        "middle9_Link",
+        "middle10_Link"
+      ],
+      "mount_rotation_deg": 0.00039152015221937184,
+      "max_parallel_error_deg": 1.4787793334710982e-06
+    },
+    "ring": {
+      "joint": "ring_base_joint",
+      "xyz": "0.009331 0.06 0.0021",
+      "old_rpy_rad": [
+        0.0,
+        0.0,
+        1.6104
+      ],
+      "new_rpy_rad": [
+        -2.508944907608779e-06,
+        4.96848449049736e-08,
+        1.5707936439546384
+      ],
+      "target_axis_in_wrist": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "verified_frames": [
+        "ring2_Link",
+        "ring3_Link",
+        "ring4_Link",
+        "ring5_Link",
+        "ring6_Link",
+        "ring7_Link",
+        "ring8_Link",
+        "ring9_Link",
+        "ring10_Link"
+      ],
+      "mount_rotation_deg": 2.2692770478423454,
+      "max_parallel_error_deg": 1.4787793334710982e-06
+    },
+    "pinky": {
+      "joint": "pinky_base_joint",
+      "xyz": "0.029331 0.059 0.0021",
+      "old_rpy_rad": [
+        0.0,
+        0.0,
+        1.5524
+      ],
+      "new_rpy_rad": [
+        -2.508944712431571e-06,
+        -2.3081700328830834e-08,
+        1.5707936439546384
+      ],
+      "target_axis_in_wrist": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "verified_frames": [
+        "pinky2_Link",
+        "pinky3_Link",
+        "pinky4_Link",
+        "pinky5_Link",
+        "pinky6_Link",
+        "pinky7_Link",
+        "pinky8_Link",
+        "pinky9_Link",
+        "pinky10_Link"
+      ],
+      "mount_rotation_deg": 1.0538781782702373,
+      "max_parallel_error_deg": 1.2074182697257333e-06
+    }
+  }
+}

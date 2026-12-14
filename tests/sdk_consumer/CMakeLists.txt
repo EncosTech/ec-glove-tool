@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(ec_glove_installed_sdk_test LANGUAGES CXX)
+find_package(ec_glove_core 2.0.0 CONFIG REQUIRED)
+add_executable(sdk_consumer main.cpp)
+target_link_libraries(sdk_consumer PRIVATE ec_glove_core::ec_glove_core)

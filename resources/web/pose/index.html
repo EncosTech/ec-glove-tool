@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EC Glove MediaPipe 标定</title>
+<style>
+  :root { color-scheme: dark; font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-width: 320px; color: #dfe4ea; background: #16181c; }
+  main { width: min(1240px, calc(100% - 32px)); margin: 32px auto; }
+  .card { overflow: hidden; border: 1px solid #353a43; border-radius: 16px; background: #22252b; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
+  header { padding: 26px 32px 22px; color: #eef1f5; background: linear-gradient(135deg, #22262e, #1a2434); border-bottom: 2px solid #3b82f6; }
+  h1 { margin: 0; font-size: 23px; font-weight: 700; }
+  header p { margin: 6px 0 0; color: #98a5b8; font-size: 14px; }
+
+  #device-choice { padding: 22px 32px; border-bottom: 1px solid #323842; }
+  .discovery-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .discovery-controls label { font-size: 13px; }
+  .discovery-controls select { min-width: 180px; max-width: 100%; padding: 8px; border: 1px solid #3d434e; border-radius: 8px; background: #16181c; color: #dfe4ea; font: inherit; font-size: 13px; }
+  #discovery-message { margin: 12px 0 0; color: #98a1ac; font-size: 13px; }
+  #discovery-message.fail { color: #f87171; }
+  #device-choice h2 { margin: 0 0 12px; font-size: 15px; }
+  .version-note { margin: 10px 0 0; font-size: 13px; color: #93c5fd; }
+
+  /* connection strip */
+  #connbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 32px; background: #1f232a; border-bottom: 1px solid #323842; }
+  .chip { display: inline-flex; gap: 7px; align-items: center; padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .chip-off { color: #9aa3af; background: #2a2f37; }
+  .chip-off .dot { background: #5c6470; }
+  .chip-on { color: #93c5fd; background: #2563eb2e; }
+  .chip-on .dot { background: #60a5fa; box-shadow: 0 0 0 3px #60a5fa33; }
+  #connmsg { flex: 1; min-width: 180px; margin: 0; color: #98a1ac; font-size: 13px; }
+  #connmsg.pass { color: #93c5fd; } #connmsg.fail { color: #f87171; }
+  #progress { min-height: 22px; margin: 0; padding: 12px 32px; color: #93c5fd; font-size: 13px; border-bottom: 1px solid #323742; }
+
+  button { width: auto; padding: 8px 15px; cursor: pointer; color: #d3d8e0; background: #2a2e36; border: 1px solid #3d434e; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; transition: background .15s, border-color .15s, transform .15s; }
+  button:hover { background: #323843; border-color: #3b82f6; }
+  button:active { transform: translateY(1px); }
+  button:disabled { cursor: not-allowed; opacity: .45; }
+  button.primary { color: #fff; background: #2563eb; border-color: #2563eb; }
+  button.primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+  button.finish { color: #fbbf24; border-color: #a1620766; }
+  button.finish:hover { background: #3a2f14; border-color: #d97706; }
+
+  .body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; padding: 22px 32px 8px; }
+
+  /* wizard column: numbered step cards */
+  .wizard-col { counter-reset: step; }
+  .wizard-col section { counter-increment: step; margin-bottom: 16px; padding: 16px 18px 18px; background: #24272e; border: 1px solid #363c46; border-radius: 10px; }
+  .wizard-col h2 { display: flex; gap: 9px; align-items: center; margin: 0 0 5px; color: #dfe3e9; font-size: 14px; }
+  .wizard-col h2::before { content: counter(step); flex: none; width: 20px; height: 20px; border-radius: 50%; color: #fff; background: #2563eb; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+  .hint { margin: 0 0 12px; color: #8b939f; font-size: 12.5px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid2 button { width: 100%; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .motion-row { display: flex; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px dashed #3a414c; }
+  .motion-row:first-of-type { border-top: 0; padding-top: 2px; }
+  .motion-name { flex: 1; color: #c6cdd7; font-size: 13.5px; font-weight: 600; }
+
+  /* viewer column: stays on screen while the wizard scrolls */
+  .viewer-col { position: sticky; top: 16px; align-self: start; }
+  #view3d { height: min(58vh, 540px); border: 1px solid #31363f; border-radius: 10px; background: #14181f; }
+  .viewer-col .hint { margin: 8px 2px 0; }
+  #tip-distances { margin-top: 12px; }
+  #tip-distances h2 { font-size: 14px; margin: 0 0 8px; }
+  #tip-distances dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; }
+  #tip-distances dl div { padding: 6px 8px; border-radius: 6px; background: #1e2127; }
+  #tip-distances dt { color: #98a1ac; font-size: 13px; }
+  #tip-distances dd { margin: 4px 0 0; color: #dfe3e9; font-variant-numeric: tabular-nums; }
+
+  footer { padding: 16px 32px 26px; border-top: 1px solid #323742; }
+  .checkcard { padding: 12px 16px; background: #24272e; border: 1px solid #363c46; border-radius: 10px; }
+  .checkhead { display: flex; gap: 10px; align-items: baseline; margin-bottom: 9px; color: #c6cdd7; font-size: 13px; font-weight: 600; }
+  .checkhead b { color: #93c5fd; }
+  #motionstate { color: #8b939f; font-weight: 400; }
+  .checklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 6px; }
+  .step { padding: 5px 10px; border: 1px solid #333842; border-radius: 6px; background: #1e2127; color: #7d8590; font-size: 12.5px; }
+  .step.done { color: #4ade80; background: #14532d2e; border-color: #16653466; }
+  .output-option { margin-top: 12px; color: #98a1ac; font-size: 13px; }
+  .output-option label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .output-option small { display: block; margin: 5px 0 0; color: #8b939f; font-size: 12px; }
+  #hand-scale { width: 7em; padding: 4px 6px; color: inherit; background: #1e2127; border: 1px solid #363c46; border-radius: 4px; }
+
+  @media (max-width: 900px) {
+    main { width: min(100% - 20px, 1240px); margin: 10px auto; }
+    header, #connbar, #progress, .body, footer { padding-left: 18px; padding-right: 18px; }
+    .body { grid-template-columns: 1fr; }
+    .viewer-col { position: static; order: -1; }
+    #view3d { height: 320px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <header><h1>EC Glove MediaPipe 标定</h1><p>连接手套后按步骤完成姿态、关节运动和指尖接触采样；右侧三维视图中网格模型与蓝色骨骼应贴合。</p></header>
+    <section id="device-choice">
+      <h2>选择网卡、从站、手侧和手套版本</h2>
+      <div class="discovery-controls">
+        <label for="side">手侧</label>
+        <select id="side"><option value="left">左手</option><option value="right">右手</option></select>
+        <button id="scan-interfaces">扫描 Interface</button>
+        <label for="interface">网卡</label>
+        <select id="interface"><option value="">请选择网卡</option></select>
+        <button id="scan-slaves" disabled>扫描 Slave</button>
+        <label for="slave">从站</label>
+        <select id="slave"><option value="">请选择手套从站</option></select>
+        <label for="glove-type">版本</label>
+        <select id="glove-type"><option value="v1">V1</option><option value="v2" selected>V2</option></select>
+      </div>
+      <p id="version-note" class="version-note" hidden></p>
+      <p id="discovery-message" role="status">先扫描并选择网卡，再扫描手套从站。更换手侧或版本将开始新的标定流程。</p>
+    </section>
+    <div id="connbar">
+      <span id="state" class="chip chip-off"><span class="dot"></span>未连接</span>
+      <p id="connmsg">请先连接 EtherCAT 主站。</p>
+      <button id="connect" class="primary">连接主站</button>
+      <button id="online">Online 测试</button>
+      <button id="disconnect" title="进入 PRE_OP 并保留当前姿态标定进度，可重新连接继续">断开总线</button>
+      <button id="disconnect_save" class="primary" title="保存姿态标定文件、断开总线并退出">保存姿态并退出</button>
+    </div>
+    <p id="progress">就绪</p>
+    <div class="body">
+      <div class="wizard-col">
+        <section id="yawalign"><h2>四指伸直归零</h2><p class="hint">四指自然伸直并拢，保持不动后点击。</p><div class="actions"></div></section>
+        <section id="poses"><h2>握拳姿态</h2><p class="hint">保持对应姿势后记录一次。</p><div class="grid2"></div></section>
+        <section id="motions"><h2>关节运动采样</h2><p class="hint">点击“开始”后连续运动，完成后点击同一项的“结束”。</p><div class="motion-list"></div></section>
+        <section id="lengths"><h2>几何拟合</h2><p class="hint">姿态与运动采样完成后拟合几何。V2 系列使用固定人手平均指长，保存时覆盖旧指长；已有几何时可直接重采四次接触。</p><div class="actions"></div></section>
+        <section id="contacts"><h2>指尖接触标定</h2><p class="hint">V2 接触误差由拇指和目标手指共同分摊。已有手指几何时，按食指、中指、无名指、小指顺序重采四次接触即可启用并保存。</p><div class="grid2"></div></section>
+      </div>
+      <div class="viewer-col">
+        <div id="view3d"></div>
+        <p class="hint">拖动旋转 · 滚轮缩放 · 右上角切换预设视角</p>
+        <section id="tip-distances" class="checkcard" hidden>
+          <h2>拇指到各指尖的距离（mm）</h2>
+          <dl>
+            <div><dt>食指</dt><dd data-tip="8">—</dd></div>
+            <div><dt>中指</dt><dd data-tip="12">—</dd></div>
+            <div><dt>无名指</dt><dd data-tip="16">—</dd></div>
+            <div><dt>小指</dt><dd data-tip="20">—</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+    <footer>
+      <div class="checkcard">
+        <div class="checkhead">标定进度 <b id="donecount">0/10</b><span id="motionstate"></span></div>
+        <div id="checklist" class="checklist"></div>
+      </div>
+      <div class="output-option">
+        <label><input id="equal-length" type="checkbox" disabled aria-describedby="equal-length-note">等长手指去畸变</label>
+        <small id="equal-length-note">适用于手指长度相等的灵巧手，会影响 MediaPipe 输出。</small>
+      </div>
+      <div class="output-option">
+        <label for="hand-scale">整体缩放系数</label>
+        <input id="hand-scale" type="number" value="1" step="any" disabled aria-describedby="hand-scale-note">
+        <small id="hand-scale-note">以腕点为中心缩放 MediaPipe 骨架，1.0 为原尺寸。</small>
+      </div>
+    </footer>
+  </div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const progress = $('progress');
+  const wizardButtons = [];
+  const STEP_LABELS = [
+    ['pose_mcp_yaw_align', '四指伸直归零'],
+    ['pose_four_fingers_fist', '记录 4 手指握紧'], ['pose_thumb_fist', '记录大拇指握紧'],
+    ['motion_straight_side_swing', '四指左右摆动'], ['motion_fist_mcp_flex', '四指 MCP 屈伸'],
+    ['motion_thumb_mcp_motion', '大拇指 MCP 运动'], ['fit_finger_lengths', '拟合手指长度'],
+    ['contact_index', '食指－大拇指接触'], ['contact_middle', '中指－大拇指接触'],
+    ['contact_ring', '无名指－大拇指接触'], ['contact_little', '小指－大拇指接触'],
+  ];
+  const MOTION_LABELS = {straight_side_swing: '四指左右摆动', fist_mcp_flex: '四指 MCP 屈伸', thumb_mcp_motion: '大拇指 MCP 运动'};
+  let linked = false, wizBusy = false, connBusy = false, exited = false;
+  let discoveryBusy = false, setupBusy = false, modelLoading = false;
+  let targetInitialized = false, setupReady = false;
+  let calibrationSupported = true;
+  let lastStatus = null;
+  let correctionBusy = false, statusGeneration = 0;
+  let refreshViewer = async () => {};
+
+  function selection() { return {side: $('side').value, glove_type: $('glove-type').value}; }
+  function addOption(select, value, label, disabled = false) {
+    const option = document.createElement('option');
+    option.value = value; option.textContent = label; option.disabled = disabled; select.appendChild(option);
+  }
+  function updateDiscoveryControls() { renderButtons(); }
+  function discoveryMessage(message, failed = false) {
+    $('discovery-message').textContent = message;
+    $('discovery-message').className = failed ? 'fail' : '';
+  }
+  async function applySetup() {
+    const previous = lastStatus;
+    const reset = !!previous?.has_progress;
+    if (reset && !confirm('更换手侧或版本会清空当前标定进度，是否继续？')) {
+      $('side').value = previous.side; $('glove-type').value = previous.glove_type; return;
+    }
+    setupBusy = true; renderButtons();
+    try {
+      await api('/api/pose/setup', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...selection(),reset_progress:reset})});
+      calibrationSupported = true;
+      await refreshViewer();
+    } catch (error) {
+      discoveryMessage(error.message, true);
+      if (previous) { $('side').value = previous.side; $('glove-type').value = previous.glove_type; }
+    } finally { setupBusy = false; stat(); }
+  }
+  $('side').onchange = applySetup;
+  $('glove-type').onchange = applySetup;
+
+
+  $('interface').onchange = () => {
+    $('slave').replaceChildren();
+    addOption($('slave'), '', '请重新扫描手套从站');
+    discoveryMessage('网卡已更改，请扫描 Slave。');
+    updateDiscoveryControls();
+  };
+  $('slave').onchange = updateDiscoveryControls;
+
+  $('scan-interfaces').onclick = async () => {
+    discoveryBusy = true;
+    updateDiscoveryControls();
+    discoveryMessage('正在扫描网卡…');
+    try {
+      const result = await api('/api/interfaces');
+      const previous = $('interface').value;
+      $('interface').replaceChildren();
+      addOption($('interface'), '', '请选择网卡');
+      result.interfaces.forEach(adapter => addOption($('interface'), adapter.name,
+        adapter.description && adapter.description !== adapter.name ? `${adapter.name} · ${adapter.description}` : adapter.name));
+      $('interface').value = previous;
+      if ($('interface').value !== previous) $('interface').onchange();
+      discoveryMessage(result.interfaces.length ? `找到 ${result.interfaces.length} 个网卡，请选择后扫描 Slave。` : '未找到网卡。');
+    } catch (error) {
+      discoveryMessage('扫描网卡失败：' + error.message, true);
+    } finally {
+      discoveryBusy = false;
+      updateDiscoveryControls();
+    }
+  };
+
+  $('scan-slaves').onclick = async () => {
+    const selectedInterface = $('interface').value;
+    if (!selectedInterface) return;
+    discoveryBusy = true;
+    updateDiscoveryControls();
+    $('slave').replaceChildren();
+    addOption($('slave'), '', '请选择手套从站');
+    discoveryMessage('正在扫描 Slave…');
+    try {
+      const result = await api('/api/slaves/scan', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({interface: selectedInterface})});
+      result.slaves.forEach(slave => addOption($('slave'), String(slave.slave_id),
+        `#${slave.slave_id} ${slave.name} · ${slave.is_glove ? '手套' : '非手套设备'}`, !slave.is_glove));
+      const gloves = result.slaves.filter(slave => slave.is_glove);
+      if (gloves.length === 1) $('slave').value = String(gloves[0].slave_id);
+      discoveryMessage(`发现 ${result.slaves.length} 个从站，其中 ${gloves.length} 个手套从站。`);
+    } catch (error) {
+      discoveryMessage('扫描 Slave 失败：' + error.message, true);
+    } finally {
+      discoveryBusy = false;
+      updateDiscoveryControls();
+    }
+  };
+
+
+  async function api(path, opt = {}) {
+    const response = await fetch(path, opt);
+    const json = await response.json();
+    if (!response.ok || json.ok === false) {
+      throw Error(json.error || json.message || ('HTTP ' + response.status));
+    }
+    return json;
+  }
+
+  function b(container, text, action, className = '') {
+    const e = document.createElement('button'); e.textContent = text; e.className = className;
+    e.onclick = () => call(action); container.append(e); wizardButtons.push(e);
+  }
+  function motion(label, name) {
+    const row = document.createElement('div'); row.className = 'motion-row';
+    const caption = document.createElement('span'); caption.className = 'motion-name'; caption.textContent = label;
+    row.append(caption);
+    document.querySelector('#motions .motion-list').append(row);
+    b(row, '开始采样', {action: 'start_motion', motion: name});
+    b(row, '结束采样', {action: 'finish_motion', motion: name}, 'finish');
+  }
+  async function call(action) {
+    wizBusy = true; renderButtons();
+    try {
+      const j = await api('/v1/action', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...action,...selection()})});
+      progress.textContent = j.message || '操作完成';
+    } catch (e) { progress.textContent = '操作失败：' + e.message; }
+    finally { wizBusy = false; stat(); }
+  }
+
+  function renderButtons() {
+    const locked = linked || wizBusy || connBusy || discoveryBusy || setupBusy || modelLoading || exited;
+    for (const id of ['scan-interfaces','interface','slave','side','glove-type']) $(id).disabled = locked;
+    $('scan-slaves').disabled = locked || !$('interface').value;
+    wizardButtons.forEach(e => e.disabled = !linked || !calibrationSupported || wizBusy || connBusy || setupBusy || modelLoading || exited);
+    $('connect').disabled = locked || !$('interface').value || !$('slave').value;
+    $('online').disabled = !linked || connBusy || wizBusy || exited;
+    $('disconnect').disabled = !linked || connBusy || wizBusy || exited;
+    $('disconnect_save').disabled = !calibrationSupported || !lastStatus?.can_exit || connBusy || wizBusy || exited;
+    $('version-note').hidden = $('glove-type').value === 'v1';
+    $('version-note').textContent = '已有手指几何时，只需记录四次指尖接触。需要重新拟合几何时，可使用姿态与运动采样步骤。';
+    const matches = lastStatus?.side === selection().side && lastStatus?.glove_type === selection().glove_type;
+    $('equal-length').disabled = !matches || !calibrationSupported || wizBusy || connBusy || discoveryBusy ||
+      setupBusy || modelLoading || exited || !!lastStatus?.active_motion ||
+      (!lastStatus?.can_enable_equal_length_finger_antidistortion && !lastStatus?.equal_length_finger_antidistortion_enabled);
+    $('equal-length').title = lastStatus?.can_enable_equal_length_finger_antidistortion ? '' : '请先完成手指长度拟合';
+    $('hand-scale').disabled = !matches || !calibrationSupported || wizBusy || connBusy || discoveryBusy ||
+      setupBusy || modelLoading || exited || !!lastStatus?.active_motion;
+  }
+
+  $('equal-length').onchange = async () => {
+    const previous = !!lastStatus?.equal_length_finger_antidistortion_enabled;
+    const enabled = $('equal-length').checked;
+    correctionBusy = true; wizBusy = true; ++statusGeneration; renderButtons();
+    try {
+      await api('/v1/action', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'set_equal_length_finger_antidistortion', enabled, ...selection()})});
+      progress.textContent = '等长手指去畸变已' + (enabled ? '开启' : '关闭') + '，完成标定后点击“保存姿态并退出”写入标定文件。';
+    } catch (error) {
+      $('equal-length').checked = previous;
+      progress.textContent = '设置失败：' + error.message;
+    } finally {
+      correctionBusy = false;
+      await stat();
+      wizBusy = false; renderButtons();
+    }
+  };
+
+  $('hand-scale').onkeydown = event => {
+    if (event.key === 'Enter') event.currentTarget.blur();
+  };
+  $('hand-scale').onchange = async () => {
+    const input = $('hand-scale');
+    const previous = lastStatus?.hand_scale ?? 1;
+    const scale = input.valueAsNumber;
+    if (!Number.isFinite(scale) || scale <= 0) {
+      progress.textContent = '整体缩放系数必须是大于 0 的有限数值。';
+      input.value = previous;
+      return;
+    }
+    if (scale === previous) return;
+    correctionBusy = true; wizBusy = true; ++statusGeneration; renderButtons();
+    try {
+      await api('/v1/action', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'set_hand_scale', hand_scale:scale, ...selection()})});
+      progress.textContent = '整体缩放系数已应用，点击“保存姿态并退出”写入标定文件。';
+    } catch (error) {
+      input.value = previous;
+      progress.textContent = '设置失败：' + error.message;
+    } finally {
+      correctionBusy = false;
+      await stat();
+      wizBusy = false; renderButtons();
+    }
+  };
+
+  function renderChecklist(st) {
+    if (!st.calibration_supported) {
+      $('checklist').textContent = '当前型号不支持手型标定';
+      $('donecount').textContent = '—'; $('motionstate').textContent = '';
+      $('disconnect_save').disabled = true; return;
+    }
+    const missing = new Set(st.missing || []);
+    const steps = st.glove_type === 'v2' && st.skeleton_ready ? STEP_LABELS.filter(([key]) => key.startsWith('contact_')) : STEP_LABELS;
+    $('checklist').innerHTML = steps.map(([key, label]) => {
+      const done = !missing.has(key);
+      return `<span class="step${done ? ' done' : ''}">${done ? '✓' : '○'} ${label}</span>`;
+    }).join('');
+    $('donecount').textContent = st.can_exit && missing.size
+      ? '可保存'
+      : `${steps.filter(([key]) => !missing.has(key)).length}/${steps.length}`;
+    $('motionstate').textContent = st.active_motion
+      ? `采样中：${MOTION_LABELS[st.active_motion] || st.active_motion} · 已采 ${st.sample_count} 帧` +
+        (st.rejected_samples ? `（无效 ${st.rejected_samples}）` : '')
+      : '';
+    $('disconnect_save').disabled = !calibrationSupported || !st.can_exit || connBusy || wizBusy || setupBusy || modelLoading || exited;
+  }
+
+  async function stat() {
+    if (correctionBusy) return;
+    const generation = ++statusGeneration;
+    try {
+      const st = await api('/v1/status');
+      if (generation !== statusGeneration || correctionBusy) return;
+      linked = !!st.linked;
+      lastStatus = st;
+      $('tip-distances').hidden = !st.debug_tip_distance;
+      calibrationSupported = st.calibration_supported;
+      $('equal-length').checked = !!st.equal_length_finger_antidistortion_enabled;
+      if (document.activeElement !== $('hand-scale')) $('hand-scale').value = st.hand_scale ?? 1;
+      if (!targetInitialized || linked) {
+        if (st.interface) {
+          if (!Array.from($('interface').options).some(o=>o.value===st.interface)) addOption($('interface'),st.interface,st.interface);
+          $('interface').value = st.interface;
+        }
+        if (st.slave_id) {
+          if (!Array.from($('slave').options).some(o=>o.value===String(st.slave_id))) addOption($('slave'),String(st.slave_id),`从站 #${st.slave_id}`);
+          $('slave').value = String(st.slave_id);
+        }
+        const changed = $('side').value !== st.side || $('glove-type').value !== st.glove_type;
+        $('side').value = st.side; $('glove-type').value = st.glove_type;
+        const first = !targetInitialized;
+        targetInitialized = true; setupReady = true;
+        if (first || changed) refreshViewer();
+      }
+      const chip = $('state');
+      chip.className = 'chip ' + (linked ? 'chip-on' : 'chip-off');
+      chip.innerHTML = '<span class="dot"></span>' + (linked ? '已连接' : '未连接');
+      renderButtons();
+      renderChecklist(st);
+    } catch (e) {
+      if (!exited) $('connmsg').textContent = '状态读取失败：' + e.message;
+    }
+  }
+
+  async function connOp(path, body, busyMsg) {
+    connBusy = true; renderButtons();
+    try {
+      const j = await api(path, body === undefined ? {method: 'POST'} : {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+      });
+      $('connmsg').textContent = j.message || busyMsg;
+      $('connmsg').className = 'pass';
+    } catch (e) {
+      $('connmsg').textContent = e.message;
+      $('connmsg').className = 'fail';
+    } finally { connBusy = false; stat(); }
+  }
+  $('connect').onclick = () => {
+    const targetChanged = lastStatus?.has_progress &&
+      (lastStatus.interface !== $('interface').value || lastStatus.slave_id !== Number($('slave').value));
+    if (targetChanged && !confirm('更换网卡或从站会清空当前标定进度，是否继续？')) return;
+    connOp('/api/master/connect',{interface:$('interface').value,slave_id:Number($('slave').value),...selection(),reset_progress:!!targetChanged});
+  };
+  $('online').onclick = async () => {
+    connBusy = true; renderButtons();
+    try {
+      const encoders = await api('/api/encoders');
+      const offline = encoders.encoders.filter(encoder => !encoder.online);
+      if (offline.length) {
+        throw Error('离线：' + offline.map(encoder => `#${encoder.index} (SPI${encoder.spi}/ENC${encoder.encoder})`).join(', '));
+      }
+      $('connmsg').textContent = 'Online 测试通过：50/50 全部 online。';
+      $('connmsg').className = 'pass';
+    } catch (e) {
+      $('connmsg').textContent = 'Online 测试失败：' + e.message;
+      $('connmsg').className = 'fail';
+    } finally { connBusy = false; stat(); }
+  };
+  $('disconnect').onclick = () => {
+    if (confirm('断开总线时，固件会保存待写入的编码器零点。姿态标定进度保留在当前会话中，是否继续？'))
+      connOp('/api/master/disconnect');
+  };
+
+  $('disconnect_save').onclick = () => exitServer();
+
+  async function exitServer() {
+    try {
+      const j = await api('/v1/exit', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(selection())});
+      progress.textContent = j.message || '姿态标定文件已保存，服务正在退出，可以关闭本页面。';
+      exited = true; renderButtons(); $('disconnect_save').disabled = true;
+    } catch (e) { progress.textContent = '保存失败：' + e.message; }
+    stat();
+  }
+
+  b(document.querySelector('#yawalign .actions'), '记录四指伸直零点', {action: 'calibrate_four_mcp_yaw'});
+  const posesGrid = document.querySelector('#poses .grid2');
+  b(posesGrid, '记录 4 手指握紧', {action: 'record_pose', pose: 'four_fingers_fist'});
+  b(posesGrid, '记录大拇指握紧', {action: 'record_pose', pose: 'thumb_fist'});
+  motion('四指左右摆动', 'straight_side_swing'); motion('四指 MCP 屈伸', 'fist_mcp_flex'); motion('大拇指 MCP 运动', 'thumb_mcp_motion');
+  b(document.querySelector('#lengths .actions'), '拟合手指长度', {action: 'fit_finger_lengths'}, 'primary');
+  const contactsGrid = document.querySelector('#contacts .grid2');
+  [['食指', 'index'], ['中指', 'middle'], ['无名指', 'ring'], ['小指', 'little']].forEach(([name, finger]) => b(contactsGrid, name + '－大拇指接触', {action: 'fit_tip_contact', finger}));
+
+  renderButtons();
+  stat();
+  setInterval(stat, 1000);
+</script>
+<script type="importmap">
+  { "imports": { "three": "/vendor/three.module.js" } }
+</script>
+<script type="module">
+  import { createGloveViewer } from '/viz/viewer.js';
+  let viewer = null, generation = 0;
+  const v1Hint = document.querySelector('header p').textContent;
+  const tipReadouts = document.querySelectorAll('#tip-distances dd');
+  function showTipDistances(pose) {
+    // A finger with no fitted landmarks has four zero XYZ triples.
+    function tip(index) {
+      if (pose?.length !== 63) return null;
+      const finger = pose.slice(3 * (index - 3), 3 * (index + 1));
+      return finger.every(Number.isFinite) && finger.some(value => value !== 0) ? finger.slice(-3) : null;
+    }
+    const thumb = tip(4);
+    for (const field of tipReadouts) {
+      const point = tip(Number(field.dataset.tip));
+      field.textContent = thumb && point
+        ? (1000 * Math.hypot(point[0] - thumb[0], point[1] - thumb[1], point[2] - thumb[2])).toFixed(1)
+        : '—';
+    }
+  }
+  refreshViewer = async () => {
+    const current = ++generation;
+    viewer?.dispose();
+    viewer = null;
+    const onLivePose = lastStatus?.debug_tip_distance ? showTipDistances : undefined;
+    onLivePose?.(null);
+    modelLoading = true; renderButtons();
+    try {
+      const hand = $('side').value, type = $('glove-type').value;
+      const config = await api(`/api/viz/model?glove_type=${type}&side=${hand}`);
+      if (current !== generation) return;
+      viewer = createGloveViewer($('view3d'),{gloveType:type,modelConfig:config,onLivePose});
+      document.querySelector('h1').textContent = 'EC Glove MediaPipe 标定 · ' + config.label;
+      document.querySelector('header p').textContent = type !== 'v1' ? '使用模板手型时，连接手套后依次记录拇指与食指、中指、无名指、小指的接触，然后点击“保存姿态并退出”。' : v1Hint;
+    } catch(error) { discoveryMessage('模型加载失败：'+error.message,true); }
+    finally { if (current===generation) { modelLoading=false;renderButtons(); } }
+  };
+  if (setupReady) refreshViewer();
+</script>
+</body>
+</html>

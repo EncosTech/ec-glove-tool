@@ -1,0 +1,295 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="glove_thumb_finger" params="finger parent">
+    <link name="${finger}_Link">
+      <inertial>
+        <origin xyz="0.00762156397301291 0.000562771447324084 -0.00282066551800463" rpy="0 0 0" />
+        <mass value="0.00830476519309648" />
+        <inertia ixx="7.40183507851541E-07" ixy="-1.76185859989967E-09" ixz="4.05126912650873E-08" iyy="7.40757442925878E-07" iyz="8.61352626786303E-09" izz="2.7294858278547E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb_Link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="0.12156862745098 0.752941176470588 0 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb_Link.STL" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${finger}" type="revolute">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <parent link="${parent}" />
+      <child link="${finger}_Link" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-2.0 * pi}" upper="${2.0 * pi}" effort="0" velocity="0" />
+    </joint>
+    <link name="${finger}2_Link">
+      <inertial>
+        <origin xyz="0.013344623310921 -0.000998172154136119 -0.00369998829903438" rpy="0 0 0" />
+        <mass value="0.000913638257096993" />
+        <inertia ixx="7.96123213253266E-09" ixy="-1.0515193769898E-09" ixz="-2.84343335565103E-24" iyy="1.10468771282922E-07" iyz="8.27180612553028E-25" izz="1.09340493342503E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb2_Link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="1 1 1 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb2_Link.STL" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${finger}2" type="revolute">
+      <origin xyz="0.01 -0.0036825 -0.02" rpy="1.5708 -0.81888 0" />
+      <parent link="${finger}_Link" />
+      <child link="${finger}2_Link" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-2.0 * pi}" upper="${2.0 * pi}" effort="0" velocity="0" />
+    </joint>
+    <link name="${finger}3_Link">
+      <inertial>
+        <origin xyz="0.0149283016892318 8.75111280586871E-05 -0.0036784340368179" rpy="0 0 0" />
+        <mass value="0.00567322320100715" />
+        <inertia ixx="6.70644014274833E-08" ixy="5.93728860503671E-10" ixz="1.74752856719877E-11" iyy="4.60944430429295E-07" iyz="5.16385137319952E-10" izz="4.93405086810149E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb3_Link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="0.647058823529412 0.647058823529412 0.647058823529412 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb3_Link.STL" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${finger}3" type="revolute">
+      <origin xyz="0.025 0 0" rpy="0 0 -1.9854" />
+      <parent link="${finger}2_Link" />
+      <child link="${finger}3_Link" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-2.0 * pi}" upper="${2.0 * pi}" effort="0" velocity="0" />
+    </joint>
+    <link name="${finger}5_Link">
+      <inertial>
+        <origin xyz="0.0124098987582415 -0.00131887227575573 -0.000568820736598162" rpy="0 0 0" />
+        <mass value="0.0012860440610329" />
+        <inertia ixx="1.04626084425553E-08" ixy="1.83941716635042E-09" ixz="-8.87514050044056E-09" iyy="1.34797820004359E-07" iyz="7.34247967541183E-10" izz="1.35894195728335E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb5_Link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="1 1 1 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb5_Link.STL" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${finger}5" type="revolute">
+      <origin xyz="0.03 0 -0.0039" rpy="0 0 1.8543" />
+      <parent link="${finger}3_Link" />
+      <child link="${finger}5_Link" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-2.0 * pi}" upper="${2.0 * pi}" effort="0" velocity="0" />
+    </joint>
+    <link name="${finger}6_Link">
+      <inertial>
+        <origin xyz="0.014928276578568 8.7530495538557E-05 -0.00367845240401117" rpy="0 0 0" />
+        <mass value="0.00567322320102269" />
+        <inertia ixx="6.70644014275322E-08" ixy="5.93728860439991E-10" ixz="1.74752856986547E-11" iyy="4.60944430429379E-07" iyz="5.16385137295593E-10" izz="4.93405086810241E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb6_Link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="1 1 1 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb6_Link.STL" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${finger}6" type="revolute">
+      <origin xyz="0.029983 -0.001 0.0039" rpy="0 0 -1.8459" />
+      <parent link="${finger}5_Link" />
+      <child link="${finger}6_Link" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-2.0 * pi}" upper="${2.0 * pi}" effort="0" velocity="0" />
+    </joint>
+    <link name="${finger}8_Link">
+      <inertial>
+        <origin xyz="0.00917467064050651 0.00845993901227676 -0.000568819295851099" rpy="0 0 0" />
+        <mass value="0.0012860440610329" />
+        <inertia ixx="7.89110279217475E-08" ixy="-6.18768619382788E-08" ixz="-6.40432397513686E-09" iyy="6.63494005251663E-08" iyz="-6.18804277634578E-09" izz="1.35894195728335E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb8_Link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="1 1 1 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb8_Link.STL" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${finger}8" type="revolute">
+      <origin xyz="0.03 0 -0.0039" rpy="0 0 0" />
+      <parent link="${finger}6_Link" />
+      <child link="${finger}8_Link" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-2.0 * pi}" upper="${2.0 * pi}" effort="0" velocity="0" />
+    </joint>
+    <link name="${finger}9_Link">
+      <inertial>
+        <origin xyz="0.01492829009107 8.75226296991605E-05 -0.00367844572811945" rpy="0 0 0" />
+        <mass value="0.00567322320048594" />
+        <inertia ixx="6.7064401425771E-08" ixy="5.93728862586598E-10" ixz="1.74752846055652E-11" iyy="4.60944430426696E-07" iyz="5.16385138264437E-10" izz="4.9340508680722E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb9_Link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="0.647058823529412 0.647058823529412 0.647058823529412 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb9_Link.STL" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${finger}9" type="revolute">
+      <origin xyz="0.020523 0.021882 0.0039" rpy="0 0 -0.56037" />
+      <parent link="${finger}8_Link" />
+      <child link="${finger}9_Link" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-2.0 * pi}" upper="${2.0 * pi}" effort="0" velocity="0" />
+    </joint>
+    <link name="${finger}10_Link">
+      <inertial>
+        <origin xyz="0.00601915546327096 4.02428373708075E-05 -0.00369315077321141" rpy="0 0 0" />
+        <mass value="0.0101069074843909" />
+        <inertia ixx="3.19266479614136E-07" ixy="1.2171442901712E-08" ixz="-3.08703178948485E-09" iyy="2.32666440956282E-07" iyz="-2.33370261866827E-10" izz="2.07378696411329E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb10_Link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb10_Link.STL" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${finger}10" type="revolute">
+      <origin xyz="0.03 0 0" rpy="0 0 -1.6749" />
+      <parent link="${finger}9_Link" />
+      <child link="${finger}10_Link" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-2.0 * pi}" upper="${2.0 * pi}" effort="0" velocity="0" />
+    </joint>
+    <link name="${finger}7_Link">
+      <inertial>
+        <origin xyz="0.00711517701847012 -0.000437503378172513 -0.00341206610153708" rpy="0 0 0" />
+        <mass value="0.00989779153350275" />
+        <inertia ixx="4.3035717686267E-07" ixy="-4.08349551755678E-09" ixz="1.42831719514768E-09" iyy="2.57022940445977E-07" iyz="-6.03803894331692E-09" izz="2.68158370320041E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb7_Link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb7_Link.STL" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${finger}7" type="revolute">
+      <origin xyz="0.03 0 0" rpy="0 0 -0.6645" />
+      <parent link="${finger}6_Link" />
+      <child link="${finger}7_Link" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-2.0 * pi}" upper="${2.0 * pi}" effort="0" velocity="0" />
+    </joint>
+    <link name="${finger}4_Link">
+      <inertial>
+        <origin xyz="0.00720948773993606 -0.00219854982865468 -0.00342859159718516" rpy="0 0 0" />
+        <mass value="0.0101895095468979" />
+        <inertia ixx="4.74020254580798E-07" ixy="4.67944112323649E-10" ixz="1.04964001384584E-09" iyy="2.59240145393698E-07" iyz="-4.38633344725194E-09" izz="3.14427793265645E-07" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb4_Link.STL" />
+        </geometry>
+        <material name="">
+          <color rgba="0.780392156862745 0.780392156862745 0.780392156862745 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://glove_finger_description/meshes/thumb4_Link.STL" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${finger}4" type="revolute">
+      <origin xyz="0.03 0 0" rpy="0 0 -0.65612" />
+      <parent link="${finger}3_Link" />
+      <child link="${finger}4_Link" />
+      <axis xyz="0 0 1" />
+      <limit lower="${-2.0 * pi}" upper="${2.0 * pi}" effort="0" velocity="0" />
+    </joint>
+  </xacro:macro>
+</robot>

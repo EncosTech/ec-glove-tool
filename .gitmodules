@@ -1,0 +1,6 @@
+[submodule "thirdparty/SOEM"]
+	path = thirdparty/SOEM
+	url = https://github.com/OpenEtherCATsociety/SOEM.git
+[submodule "src/ec_glove_core"]
+	path = src/ec_glove_core
+	url = https://github.com/EncosTech/lib-ec-glove-core.git
