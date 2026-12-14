@@ -1,7 +1,8 @@
 # ec-glove-tool
 
-ec-glove-tool 是 EcDex EtherCAT 手套的标定和数据采集工具。
-支持从站扫描、角度监控、编码器零点标定、MediaPipe 姿态标定和双手 TCP/UDP 数据发送。
+**Ec Glove 数采手套工具**\
+通过子命令扫描设备、监控角度，或启动 Web 页面进行编码器零点标定和 MediaPipe 姿态标定。\
+在终端 UI 中通过 TCP/UDP 发送双手数据。
 
 ## 构建
 
@@ -9,8 +10,8 @@ ec-glove-tool 是 EcDex EtherCAT 手套的标定和数据采集工具。
 拉取 [Core SDK](https://github.com/EncosTech/lib-ec-glove-core) 需要有该仓库读取权限的 GitHub 账号。
 请先为 Git 配置 HTTPS 身份验证。
 
-需要 CMake ≥ 3.28（当前 SOEM 的最低要求）。Ubuntu 22.04 可按[打包说明](docs/deb-packaging.md)
-准备工作目录内的固定版本 CMake，无需升级系统安装。
+需要 CMake ≥ 3.28（当前 SOEM 的最低要求）。\
+Ubuntu 22.04 用户可参考[打包说明](docs/deb-packaging.md)。
 
 ```bash
 git submodule update --init --recursive
@@ -50,28 +51,30 @@ ec-glove-tool calibrate-pose
 # 可选预选参数：eth0 --slave 1 --side left --output out.yaml
 ```
 
-双手 TCP/UDP 数据发送终端：运行 `ec-glove-tool stream`，分别选择左右手的网卡、slave、版本和输出类型（原始角度、临时零位增量、MediaPipe）。频率统一为 **1–1000 Hz**，默认 100 Hz；实际频率受采样、MediaPipe 和网络性能限制，同帧各类数据始终使用同一份采样。使用增量前需标零，参考值仅本次启动有效，不写入固件或 YAML。详见 [客户端和协议说明](docs/stream-client.md)。
+双手 TCP/UDP 数据发送终端：运行 `ec-glove-tool stream`，分别选择左右手的网卡、slave、版本和输出类型（原始角度、临时零位增量、MediaPipe）。\
+频率统一为 **1–1000 Hz**，默认 100 Hz；实际频率受采样、MediaPipe 和网络性能限制，同帧各类数据始终使用同一份采样。\
+使用增量模式时，开始发送前需要标零，参考值仅本次启动有效，不写入固件或 YAML。详见 [客户端和协议说明](docs/stream-client.md)。
 
-编码器标定和 MediaPipe 手型标定服务都绑定 `0.0.0.0`，接受所有 IPv4 网卡上的连接。
-本机可访问 `http://127.0.0.1:8137`（编码器）和 `http://127.0.0.1:8138`（手型）；
+编码器标定和 MediaPipe 手型标定服务都绑定 `0.0.0.0`，接受所有 IPv4 网卡上的连接。\
+本机可访问 `http://127.0.0.1:8137`（编码器）和 `http://127.0.0.1:8138`（手型）；\
 其他电脑将 `127.0.0.1` 替换为运行工具的服务器 IP。`--port` 可分别修改端口。
 
 ### 断开总线与保存标定
 
-工具释放 EtherCAT 总线前会请求所有从站进入 `PRE_OP`，并逐个确认状态。
-这一流程也适用于扫描结束、只读采集、SDK 示例及程序处理 Ctrl+C 时的正常退出。
+工具释放 EtherCAT 总线前会请求所有从站进入 `PRE_OP`，并逐个确认状态。\
+这一流程也适用于扫描结束、只读采集、SDK 示例及程序处理 Ctrl+C 时的正常退出。\
 如果状态切换失败，工具会报告错误并释放总线。
 
 - **编码器零点**在点击“校准该关节”后由固件应用到 RAM。
   点“断开并保存”后，固件在 `PRE_OP` 下将待保存的零点写入 Flash。
   没有待保存的修改时会跳过写入。网页确认的是总线状态，Flash 写入结果由固件在后续 PDO 通信时回报。
 - **姿态标定**页面的“断开总线”保留当前会话进度，可重连继续标定。
-  点“保存姿态并退出”才会将本次标定结果写入 YAML。各版本和手侧分别保存。
-  V1 写入 `config/calibration/left.yaml`、`config/calibration/right.yaml`；
-  V2 写入 `config/calibration/v2/left.yaml`、`config/calibration/v2/right.yaml`。
+  点“保存姿态并退出”才会将本次标定结果写入 YAML。各版本和手侧分别保存。\
+  V1 写入 `config/calibration/left.yaml`、`config/calibration/right.yaml`；\
+  V2 写入 `config/calibration/v2/left.yaml`、`config/calibration/v2/right.yaml`。\
   `--output` 会覆盖默认保存路径；需要保留两套时，不要给两个版本指定同一个文件。
 
-两个标定服务的 `POST /api/master/disconnect` 均接受空请求体、`{}` 或 `{"persist":true}`。
+两个标定服务的 `POST /api/master/disconnect` 均接受空请求体、`{}` 或 `{"persist":true}`。\
 旧客户端发送 `{"persist":false}` 时，服务返回 HTTP 400 并保持连接。
 
 # EcGlove SDK 示例
