@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <yaml-cpp/yaml.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -16,7 +17,6 @@
 #include "kinematics/calibration_io.h"
 #include "kinematics/equal_length_finger_antidistortion.h"
 #include "kinematics/hand_model.h"
-#include "kinematics/symmetric_contact.h"
 #include "kinematics/tip_contact_compensation.h"
 #include "temp_directory.h"
 #include "web/pose_session.h"
@@ -71,75 +71,6 @@ protected:
       std::filesystem::remove_all(config);
   }
 };
-
-TEST(SymmetricContact, FadesAndPreservesAnchors) {
-  SymmetricContacts contacts;
-  contacts.poses[0] = JointAngles{};
-  std::array<FingerPoints, kFingerCount> original;
-  for (std::size_t f = 0; f < 5; ++f)
-    for (std::size_t j = 0; j < 4; ++j)
-      original[f][j] = Eigen::Vector3d(.02 * j, .02 * f, .003 * j * j);
-  std::array<std::array<bool, 4>, kFingerCount> valid;
-  for (auto& finger : valid)
-    finger.fill(true);
-  JointAngles angles{};
-  auto points = original;
-  ApplySymmetricContacts(contacts, angles, valid, points);
-  const Eigen::Vector3d midpoint = .5 * (original[0][3] + original[1][3]);
-  EXPECT_TRUE(points[0][3].isApprox(midpoint));
-  EXPECT_TRUE(points[1][3].isApprox(midpoint));
-  for (std::size_t f = 0; f < 5; ++f)
-    EXPECT_EQ(points[f][0], original[f][0]);
-  double last = 1;
-  for (int degrees = 0; degrees <= 16; ++degrees) {
-    angles.fill(degrees * kPi / 180.);
-    points = original;
-    ApplySymmetricContacts(contacts, angles, valid, points);
-    const double weight = (points[0][3] - original[0][3]).norm() / .01;
-    if (degrees % 3 == 0) {
-      constexpr std::array<double, 6> expected{1., .896, .648, .352, .104, 0.};
-      EXPECT_NEAR(weight, expected[degrees / 3], 1e-10);
-    }
-    EXPECT_LE(weight, last + 1e-10);
-    last = weight;
-  }
-  EXPECT_EQ(points, original);
-  angles.fill(0);
-  valid[1][3] = false;
-  ApplySymmetricContacts(contacts, angles, valid, points);
-  EXPECT_EQ(points, original);
-}
-
-TEST(SymmetricContact, BlendsWithoutAccumulationAndRotatesWithModel) {
-  SymmetricContacts contacts;
-  std::array<FingerPoints, kFingerCount> original;
-  std::array<std::array<bool, 4>, kFingerCount> valid;
-  for (std::size_t f = 0; f < 5; ++f) {
-    valid[f].fill(true);
-    for (std::size_t j = 0; j < 4; ++j)
-      original[f][j] = Eigen::Vector3d(.02 * j, .015 * f, .003 * j * j);
-  }
-  JointAngles angles{};
-  angles.fill(7.5 * kPi / 180.);
-  for (auto& pose : contacts.poses)
-    pose = JointAngles{};
-  auto points = original;
-  ApplySymmetricContacts(contacts, angles, valid, points);
-  Eigen::Vector3d expected = original[0][3];
-  for (std::size_t f = 1; f < 5; ++f)
-    expected += (.5 * .5 / 4) * (original[f][3] - original[0][3]);
-  EXPECT_TRUE(points[0][3].isApprox(expected));
-  const Eigen::Matrix3d rotation = Eigen::AngleAxisd(.7, Eigen::Vector3d(1, 2, 3).normalized()).toRotationMatrix();
-  const Eigen::Vector3d translation(.12, -.23, .34);
-  auto moved = original;
-  for (auto& finger : moved)
-    for (auto& point : finger)
-      point = rotation * point + translation;
-  ApplySymmetricContacts(contacts, angles, valid, moved);
-  for (std::size_t f = 0; f < 5; ++f)
-    for (std::size_t j = 0; j < 4; ++j)
-      EXPECT_LT((moved[f][j] - rotation * points[f][j] - translation).norm(), 1e-6);
-}
 
 TEST_P(V2Kinematics, EveryChannelMatchesOriginalUrdfFK) {
   std::string urdf, yaml;
@@ -323,6 +254,73 @@ void VerifyFixedMcpOutput(const std::string& urdf, const std::string& yaml, Hand
   }
 }
 
+TEST_P(V2Kinematics, ContactFitUpdatesOnCaptureReloadAndReset) {
+  ASSERT_TRUE(resources::EnsureV2PersonalCalibration(GetParam()));
+  CalibratorOptions options;
+  options.side = GetParam();
+  ASSERT_TRUE(LoadV2PoseInputs(TEST_RESOURCE_ROOT, GetParam(), options.urdf_xml, options.initial_calibration_yaml));
+  Result error;
+  auto calibrator = PoseCalibrator::Create(options, &error);
+  ASSERT_TRUE(calibrator) << error.message;
+  DetectorOptions detector_options;
+  detector_options.side = GetParam();
+  detector_options.urdf_xml = options.urdf_xml;
+  detector_options.calibration_yaml = options.initial_calibration_yaml;
+  auto preview = PoseDetector::Create(detector_options, &error);
+  ASSERT_TRUE(preview) << error.message;
+
+  EncoderValidity valid{};
+  valid.fill(true);
+  // Keep the thumb near the training poses while all other fingers are far
+  // outside the local contact range. Only the continuous term can act.
+  JointAngles probe{};
+  std::fill(probe.begin() + kEncodersPerFinger, probe.end(), .75);
+  auto thumb_at_probe = [&](PoseDetector& detector) {
+    HandPose pose{};
+    EXPECT_TRUE(detector.Update(probe, valid));
+    EXPECT_TRUE(detector.GetPose(pose));
+    return Eigen::Vector3d(&pose[12]);
+  };
+  const Eigen::Vector3d baseline = thumb_at_probe(*preview);
+  const std::array<CalibrationAction, 4> actions{
+      CalibrationAction::kIndexThumbTipContact, CalibrationAction::kMiddleThumbTipContact,
+      CalibrationAction::kRingThumbTipContact, CalibrationAction::kLittleThumbTipContact};
+  auto capture = [&](std::size_t i, double target_angle) {
+    JointAngles raw{};
+    raw[2] = .2 * (static_cast<double>(i) - 1.5);
+    raw[(i + 1) * kEncodersPerFinger + 1] = target_angle;
+    ASSERT_TRUE(calibrator->Begin(actions[i]));
+    ASSERT_TRUE(calibrator->AppendSample(actions[i], raw, valid));
+    ASSERT_TRUE(calibrator->Finish(actions[i]));
+    std::string yaml;
+    ASSERT_TRUE(calibrator->SnapshotCalibrationYaml(yaml));
+    ASSERT_TRUE(preview->SetCalibrationYaml(yaml));
+    HandPose pose{};
+    ASSERT_TRUE(preview->Update(raw, valid));
+    ASSERT_TRUE(preview->GetPose(pose));
+    EXPECT_LT((Eigen::Vector3d(&pose[12]) - Eigen::Vector3d(&pose[12 * (i + 2)])).norm(), 1e-8);
+  };
+  for (std::size_t i = 0; i < 3; ++i) {
+    capture(i, 0.);
+    EXPECT_TRUE(thumb_at_probe(*preview).isApprox(baseline));
+  }
+  capture(3, 0.);
+  const Eigen::Vector3d first = thumb_at_probe(*preview);
+  EXPECT_GT((first - baseline).norm(), 1e-6);
+  EXPECT_LE((first - baseline).norm(), .020000001);
+  capture(0, -.55);
+  const Eigen::Vector3d updated = thumb_at_probe(*preview);
+  EXPECT_GT((updated - first).norm(), 1e-6);
+  ASSERT_TRUE(calibrator->ExportCalibration(detector_options.calibration_yaml));
+  auto reloaded = PoseDetector::Create(detector_options, &error);
+  ASSERT_TRUE(reloaded) << error.message;
+  EXPECT_TRUE(thumb_at_probe(*reloaded).isApprox(updated));
+  EXPECT_FALSE(preview->SetCalibrationYaml("invalid"));
+  EXPECT_TRUE(thumb_at_probe(*preview).isApprox(updated));
+  ASSERT_TRUE(preview->SetCalibrationYaml(options.initial_calibration_yaml));
+  EXPECT_TRUE(thumb_at_probe(*preview).isApprox(baseline));
+}
+
 TEST_P(V2Kinematics, InitialTemplateNeedsOnlyFourContacts) {
   const auto side = GetParam();
   const auto seeded = resources::EnsureV2PersonalCalibration(side);
@@ -337,8 +335,8 @@ TEST_P(V2Kinematics, InitialTemplateNeedsOnlyFourContacts) {
   EncoderValidity valid{};
   valid.fill(true);
   JointAngles angles{};
-  for (auto action : {CalibrationAction::kIndexThumbTipContact, CalibrationAction::kMiddleThumbTipContact,
-                      CalibrationAction::kRingThumbTipContact, CalibrationAction::kLittleThumbTipContact}) {
+  for (auto action : {CalibrationAction::kMiddleThumbTipContact, CalibrationAction::kRingThumbTipContact,
+                      CalibrationAction::kLittleThumbTipContact, CalibrationAction::kIndexThumbTipContact}) {
     angles[0] += 0.1;
     ASSERT_TRUE(calibrator->Begin(action));
     ASSERT_TRUE(calibrator->AppendSample(action, angles, valid));
@@ -639,10 +637,12 @@ TEST_P(V2Kinematics, SyntheticCalibrationExportAndReload) {
   ASSERT_TRUE(calibrator->SnapshotCalibrationYaml(snapshot));
   HandCalibration zero_capture;
   ASSERT_TRUE(ParseHandCalibrationYaml(snapshot, GetParam(), &zero_capture));
-  EXPECT_FALSE(calibrator->IsComplete());
-  ASSERT_TRUE(calibrator->SnapshotCalibrationYaml(snapshot));
+  EXPECT_TRUE(calibrator->IsComplete());
+  const auto recaptured = YAML::Load(snapshot)[hand]["fit_results"]["symmetric_contacts"];
+  const auto original = symmetric_document[hand]["fit_results"]["symmetric_contacts"];
+  EXPECT_NE(YAML::Dump(recaptured["index"]), YAML::Dump(original["index"]));
   for (const char* name : {"middle", "ring", "little"})
-    EXPECT_FALSE(YAML::Load(snapshot)[hand]["fit_results"][name][target_key]);
+    EXPECT_EQ(YAML::Dump(recaptured[name]), YAML::Dump(original[name]));
   ASSERT_TRUE(calibrator->FitFingerLengths());
   ASSERT_TRUE(calibrator->SnapshotCalibrationYaml(snapshot));
   EXPECT_FALSE(YAML::Load(snapshot)[hand]["fit_results"]["thumb"][kBackboneDisplacements]);
@@ -1073,25 +1073,29 @@ TEST_P(V2Kinematics, SyntheticCalibrationExportAndReload) {
       EXPECT_TRUE(device.ReadPdoHandler());
       return session->HandleAction("fit_tip_contact", {{"finger", finger}}, std::nullopt);
     };
-    ASSERT_TRUE(capture("index", 1.8));
     ASSERT_TRUE(capture("middle", 2.0));
+    ASSERT_TRUE(capture("index", 1.8));
+    EXPECT_EQ(session->GetStatus().missing, (std::vector<std::string>{"contact_ring", "contact_little"}));
     ASSERT_TRUE(capture("ring", 2.2));
     EXPECT_FALSE(session->Exit());
     EXPECT_FALSE(std::filesystem::exists(output));
     ASSERT_TRUE(capture("little", 2.4));
     EXPECT_TRUE(session->GetStatus().can_exit);
     ASSERT_TRUE(capture("index", 1.9));
-    EXPECT_FALSE(session->GetStatus().can_exit);
-    ASSERT_TRUE(capture("middle", 2.0));
-    ASSERT_TRUE(capture("ring", 2.2));
-    ASSERT_TRUE(capture("little", 2.4));
     EXPECT_TRUE(session->GetStatus().can_exit);
-    EXPECT_EQ(session->GetStatus().missing.size(), 7U);
+    EXPECT_TRUE(session->GetStatus().missing.empty());
     ASSERT_TRUE(session->SnapshotCalibrationYaml(live_yaml));
     const auto saved = session->Exit();
     ASSERT_TRUE(saved) << saved.message;
     std::ifstream output_file(output);
     const auto reloaded = YAML::Load(output_file);
+    session_options.initial_calibration_yaml = YAML::Dump(reloaded);
+    session = PoseSession::Create([&glove] { return glove; }, session_options, &error);
+    ASSERT_NE(session, nullptr) << error.message;
+    EXPECT_TRUE(session->GetStatus().missing.empty());
+    EXPECT_FALSE(session->GetStatus().can_exit);
+    ASSERT_TRUE(capture("index", 2.1));
+    EXPECT_TRUE(session->GetStatus().can_exit);
     EXPECT_EQ(reloaded[hand]["fit_results"]["tip_algorithm"].as<std::string>(), "symmetric_contact_v1");
     EXPECT_FALSE(reloaded[hand]["poses"]);
     ExpectHumanReferenceLengths(reloaded, GetParam());

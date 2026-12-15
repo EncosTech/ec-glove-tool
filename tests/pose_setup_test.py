@@ -72,7 +72,8 @@ class PoseSetupTest(unittest.TestCase):
         self.assertFalse(initial['equal_length_finger_antidistortion_enabled'])
         self.assertTrue(initial['can_enable_equal_length_finger_antidistortion'])
         self.assertTrue(initial['calibration_supported'])
-        self.assertEqual(len(initial['missing']), 11)
+        contacts = ['contact_index', 'contact_middle', 'contact_ring', 'contact_little']
+        self.assertEqual(initial['missing'], contacts)
         self.assertTrue(self.api('/api/interfaces')['ok'])
         for side in ('left', 'right'):
             for version in ('v1', 'v2'):
@@ -98,7 +99,7 @@ class PoseSetupTest(unittest.TestCase):
             pose = self.api(f'/api/viz/model?side={side}&glove_type=v2')['initial_pose']
             self.assertEqual(len(pose), 63)
             self.assertGreater(max(pose) - min(pose), .04)
-        self.assertEqual(len(preview['missing']), 11)
+        self.assertEqual(preview['missing'], contacts)
         self.assertFalse(preview['can_exit'])
         self.assertEqual(preview['side'], 'right')
         self.assertTrue(preview['can_enable_equal_length_finger_antidistortion'])
@@ -108,6 +109,7 @@ class PoseSetupTest(unittest.TestCase):
         self.api('/v1/exit', {}, status=409)
         self.assertFalse(self.output.exists())
         self.api('/api/pose/setup', {'side': 'left', 'glove_type': 'v1'})
+        self.assertEqual(len(self.api('/v1/status')['missing']), 11)
         # A software-only option creates progress without touching a glove.
         self.api('/v1/action', {'action': 'set_equal_length_finger_antidistortion', 'enabled': True})
         self.assertTrue(self.api('/api/status')['equal_length_finger_antidistortion_enabled'])

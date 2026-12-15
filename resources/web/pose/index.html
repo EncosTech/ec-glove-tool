@@ -21,7 +21,6 @@
   #discovery-message { margin: 12px 0 0; color: #98a1ac; font-size: 13px; }
   #discovery-message.fail { color: #f87171; }
   #device-choice h2 { margin: 0 0 12px; font-size: 15px; }
-  .version-note { margin: 10px 0 0; font-size: 13px; color: #93c5fd; }
 
   /* connection strip */
   #connbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 32px; background: #1f232a; border-bottom: 1px solid #323842; }
@@ -48,6 +47,9 @@
 
   /* wizard column: numbered step cards */
   .wizard-col { counter-reset: step; }
+  .contacts-only section:not(#contacts), .contacts-only h2::before { display: none; }
+  .contacts-only footer { padding: 0 0 16px; border: 0; }
+  .contacts-only .checklist { grid-template-columns: 1fr 1fr; }
   .wizard-col section { counter-increment: step; margin-bottom: 16px; padding: 16px 18px 18px; background: #24272e; border: 1px solid #363c46; border-radius: 10px; }
   .wizard-col h2 { display: flex; gap: 9px; align-items: center; margin: 0 0 5px; color: #dfe3e9; font-size: 14px; }
   .wizard-col h2::before { content: counter(step); flex: none; width: 20px; height: 20px; border-radius: 50%; color: #fff; background: #2563eb; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
@@ -96,7 +98,7 @@
 <body>
 <main>
   <div class="card">
-    <header><h1>EC Glove MediaPipe 标定</h1><p>连接手套后按步骤完成姿态、关节运动和指尖接触采样；右侧三维视图中网格模型与蓝色骨骼应贴合。</p></header>
+    <header><h1>EC Glove MediaPipe 标定</h1><p>连接手套后，按任意顺序记录四组指尖接触，然后点击“保存姿态并退出”。</p></header>
     <section id="device-choice">
       <h2>选择网卡、从站、手侧和手套版本</h2>
       <div class="discovery-controls">
@@ -111,7 +113,6 @@
         <label for="glove-type">版本</label>
         <select id="glove-type"><option value="v1">V1</option><option value="v2" selected>V2</option></select>
       </div>
-      <p id="version-note" class="version-note" hidden></p>
       <p id="discovery-message" role="status">先扫描并选择网卡，再扫描手套从站。更换手侧或版本将开始新的标定流程。</p>
     </section>
     <div id="connbar">
@@ -124,12 +125,12 @@
     </div>
     <p id="progress">就绪</p>
     <div class="body">
-      <div class="wizard-col">
+      <div class="wizard-col contacts-only">
         <section id="yawalign"><h2>四指伸直归零</h2><p class="hint">四指自然伸直并拢，保持不动后点击。</p><div class="actions"></div></section>
         <section id="poses"><h2>握拳姿态</h2><p class="hint">保持对应姿势后记录一次。</p><div class="grid2"></div></section>
         <section id="motions"><h2>关节运动采样</h2><p class="hint">点击“开始”后连续运动，完成后点击同一项的“结束”。</p><div class="motion-list"></div></section>
-        <section id="lengths"><h2>几何拟合</h2><p class="hint">姿态与运动采样完成后拟合几何。V2 系列使用固定人手平均指长，保存时覆盖旧指长；已有几何时可直接重采四次接触。</p><div class="actions"></div></section>
-        <section id="contacts"><h2>指尖接触标定</h2><p class="hint">V2 接触误差由拇指和目标手指共同分摊。已有手指几何时，按食指、中指、无名指、小指顺序重采四次接触即可启用并保存。</p><div class="grid2"></div></section>
+        <section id="lengths"><h2>几何拟合</h2><p class="hint">姿态与运动采样完成后拟合几何。</p><div class="actions"></div></section>
+        <section id="contacts"><h2>指尖接触标定</h2><p class="hint">拇指与目标指尖轻触并保持稳定，点击对应按钮。重复记录只更新该手指。</p><div class="grid2"></div></section>
       </div>
       <div class="viewer-col">
         <div id="view3d"></div>
@@ -147,7 +148,7 @@
     </div>
     <footer>
       <div class="checkcard">
-        <div class="checkhead">标定进度 <b id="donecount">0/10</b><span id="motionstate"></span></div>
+        <div class="checkhead">标定进度 <b id="donecount">0/4</b><span id="motionstate"></span></div>
         <div id="checklist" class="checklist"></div>
       </div>
       <div class="output-option">
@@ -166,6 +167,12 @@
   const $ = id => document.getElementById(id);
   const progress = $('progress');
   const wizardButtons = [];
+  const wizard = document.querySelector('.wizard-col');
+  const footer = document.querySelector('footer');
+  const headerHint = document.querySelector('header p');
+  const contactHint = document.querySelector('#contacts .hint');
+  const v2Header = headerHint.textContent;
+  const v2ContactHint = contactHint.textContent;
   const STEP_LABELS = [
     ['pose_mcp_yaw_align', '四指伸直归零'],
     ['pose_four_fingers_fist', '记录 4 手指握紧'], ['pose_thumb_fist', '记录大拇指握紧'],
@@ -308,13 +315,19 @@
     $('online').disabled = !linked || connBusy || wizBusy || exited;
     $('disconnect').disabled = !linked || connBusy || wizBusy || exited;
     $('disconnect_save').disabled = !calibrationSupported || !lastStatus?.can_exit || connBusy || wizBusy || exited;
-    $('version-note').hidden = $('glove-type').value === 'v1';
-    $('version-note').textContent = '已有手指几何时，只需记录四次指尖接触。需要重新拟合几何时，可使用姿态与运动采样步骤。';
+    const v2 = $('glove-type').value === 'v2';
+    const optionsParent = v2 ? wizard : document.querySelector('.card');
+    if (footer.parentElement !== optionsParent) {
+      optionsParent.append(footer);
+      wizard.classList.toggle('contacts-only', v2);
+      headerHint.textContent = v2 ? v2Header : '连接手套后，按步骤完成姿态、关节运动和指尖接触采样。';
+      contactHint.textContent = v2 ? v2ContactHint : '先记录食指与拇指接触，再记录其余三指。重新记录食指后需重采其余三指。';
+    }
     const matches = lastStatus?.side === selection().side && lastStatus?.glove_type === selection().glove_type;
     $('equal-length').disabled = !matches || !calibrationSupported || wizBusy || connBusy || discoveryBusy ||
       setupBusy || modelLoading || exited || !!lastStatus?.active_motion ||
       (!lastStatus?.can_enable_equal_length_finger_antidistortion && !lastStatus?.equal_length_finger_antidistortion_enabled);
-    $('equal-length').title = lastStatus?.can_enable_equal_length_finger_antidistortion ? '' : '请先完成手指长度拟合';
+    $('equal-length').title = lastStatus?.can_enable_equal_length_finger_antidistortion ? '' : '当前手侧缺少手指长度数据';
     $('hand-scale').disabled = !matches || !calibrationSupported || wizBusy || connBusy || discoveryBusy ||
       setupBusy || modelLoading || exited || !!lastStatus?.active_motion;
   }
@@ -372,12 +385,12 @@
       $('disconnect_save').disabled = true; return;
     }
     const missing = new Set(st.missing || []);
-    const steps = st.glove_type === 'v2' && st.skeleton_ready ? STEP_LABELS.filter(([key]) => key.startsWith('contact_')) : STEP_LABELS;
+    const steps = st.glove_type === 'v2' ? STEP_LABELS.filter(([key]) => key.startsWith('contact_')) : STEP_LABELS;
     $('checklist').innerHTML = steps.map(([key, label]) => {
       const done = !missing.has(key);
       return `<span class="step${done ? ' done' : ''}">${done ? '✓' : '○'} ${label}</span>`;
     }).join('');
-    $('donecount').textContent = st.can_exit && missing.size
+    $('donecount').textContent = st.glove_type === 'v1' && st.can_exit && missing.size
       ? '可保存'
       : `${steps.filter(([key]) => !missing.has(key)).length}/${steps.length}`;
     $('motionstate').textContent = st.active_motion
@@ -493,7 +506,6 @@
 <script type="module">
   import { createGloveViewer } from '/viz/viewer.js';
   let viewer = null, generation = 0;
-  const v1Hint = document.querySelector('header p').textContent;
   const tipReadouts = document.querySelectorAll('#tip-distances dd');
   function showTipDistances(pose) {
     // A finger with no fitted landmarks has four zero XYZ triples.
@@ -523,7 +535,6 @@
       if (current !== generation) return;
       viewer = createGloveViewer($('view3d'),{gloveType:type,modelConfig:config,onLivePose});
       document.querySelector('h1').textContent = 'EC Glove MediaPipe 标定 · ' + config.label;
-      document.querySelector('header p').textContent = type !== 'v1' ? '使用模板手型时，连接手套后依次记录拇指与食指、中指、无名指、小指的接触，然后点击“保存姿态并退出”。' : v1Hint;
     } catch(error) { discoveryMessage('模型加载失败：'+error.message,true); }
     finally { if (current===generation) { modelLoading=false;renderButtons(); } }
   };

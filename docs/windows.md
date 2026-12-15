@@ -2,7 +2,7 @@
 
 Extract the complete ZIP to a local directory. Run `ec-glove-tool.exe --help` in Windows Terminal or PowerShell. Keep the `resources` directory beside the executable. Personal calibration files are stored under `%LOCALAPPDATA%\ec-glove\calibration`. Override the roots with `EC_GLOVE_CONFIG_DIR` and `EC_GLOVE_RESOURCE_DIR` when needed.
 
-On startup, `calibrate-pose` creates missing V2 left and right calibration files from the bundled hand geometry. The page opens with a V2 skeleton preview. Connect the glove and record the four thumb contacts (index through little finger) to save your calibration.
+On startup, `calibrate-pose` creates missing V2 left and right calibration files from the bundled hand geometry. The page opens with a V2 skeleton preview. Connect the glove and record the four thumb contacts in any order, then save your calibration. You can repeat a contact without resetting the other three.
 
 Install the x64 Npcap runtime separately and select **WinPcap API-compatible Mode** during installation. If capture is restricted to administrators, use an elevated terminal to access the adapter. Run `ec-glove-tool.exe scan --interfaces` to see friendly names and Npcap device paths. Quote names containing spaces. For example, `ec-glove-tool.exe scan "Ethernet 2"` discovers the slaves on that adapter. The calibration pages allow the same interface selection. The stream TUI needs an interactive terminal.
 

@@ -7,8 +7,8 @@
 | `libecglovecore` | `libec_glove_core.so.2`、公共 C++17 头文件、CMake config、V1/V2 双手模型和默认标定 | 系统库 |
 | `ec-glove-tool` | CLI/Web、两个示例程序、SOEM 适配器及 SOEM 静态 SDK、示例源码 | 同一发布系列的 core 包及系统库 |
 
-两个 DEB 包的发布版本均为 `2.0.0`。tool 要求 `libecglovecore >= 2.0.0, < 2.1.0`。
-Core SDK 版本为 `2.0.0`，动态库的 SONAME 为 `libec_glove_core.so.2`。
+两个 DEB 包的发布版本均为 `2.1.0`。tool 要求 `libecglovecore >= 2.1.0, < 2.2.0`。
+Core SDK 版本为 `2.1.0`，动态库的 SONAME 为 `libec_glove_core.so.2`。
 请配套安装两个包。依赖 `libec_glove_core.so.1` 的应用需要使用新版 SDK 重新链接。
 SDK 不包含 SOEM；客户可以自行实现 `ec_glove::PdoDevice` 接入其他 EtherCAT 主站。
 使用随 tool 提供的 SOEM 适配器时，遵守随包附带的 SOEM 许可证。
@@ -42,8 +42,8 @@ PyPI wheel，校验 SHA256 后解包到工作目录，直接使用其中的原�
 例如 noble amd64 输出：
 
 ```text
-libecglovecore_2.0.0_amd64_noble.deb
-ec-glove-tool_2.0.0_amd64_noble.deb
+libecglovecore_2.1.0_amd64_noble.deb
+ec-glove-tool_2.1.0_amd64_noble.deb
 ```
 
 依赖版本、下载地址和 SHA256 由 `packaging/deps.lock.json` 固定。
@@ -60,7 +60,7 @@ core 通过导出白名单隐藏第三方模板和内部实现，客户不需安
 下载与本机 Ubuntu 版本、CPU 架构匹配的两份包，然后执行：
 
 ```bash
-sudo apt install ./libecglovecore_2.0.0_amd64_noble.deb ./ec-glove-tool_2.0.0_amd64_noble.deb
+sudo apt install ./libecglovecore_2.1.0_amd64_noble.deb ./ec-glove-tool_2.1.0_amd64_noble.deb
 ```
 
 tool 的 `postinst` 将 `/usr/bin/ec-glove-tool` 设置为

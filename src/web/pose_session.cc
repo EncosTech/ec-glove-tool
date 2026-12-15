@@ -125,17 +125,6 @@ struct PoseSessionImpl {
   std::size_t sample_count{0};
   std::size_t rejected_samples{0};
   std::string last_message{"not started"};
-
-  /// Step keys for the full calibration workflow.
-  static const std::vector<std::string>& RequiredSteps() {
-    static const std::vector<std::string> steps{"pose_mcp_yaw_align",   "pose_four_fingers_fist",
-                                                "pose_thumb_fist",      "motion_straight_side_swing",
-                                                "motion_fist_mcp_flex", "motion_thumb_mcp_motion",
-                                                "fit_finger_lengths",   "contact_index",
-                                                "contact_middle",       "contact_ring",
-                                                "contact_little"};
-    return steps;
-  }
 };
 
 PoseSession::PoseSession(std::unique_ptr<PoseSessionImpl> impl) : impl_(std::move(impl)) {
@@ -352,14 +341,10 @@ Result PoseSession::HandleAction(const std::string& action, const std::map<std::
   std::lock_guard<std::mutex> lock(impl_->mutex);
   impl_->last_message = result ? "ok" : result.message;
   if (result && !completed_key.empty()) {
-    if (completed_key == "contact_index" ||
-        (IsV2Family(impl_->options.glove_type) &&
-         (completed_key == "fit_finger_lengths" || completed_key == "pose_mcp_yaw_align" ||
-          completed_key.rfind("motion_", 0) == 0))) {
+    // V1 uses the index contact as a shared reference for the other fingers.
+    if (!IsV2Family(impl_->options.glove_type) && completed_key == "contact_index") {
       for (const char* key : {"contact_middle", "contact_ring", "contact_little"})
         impl_->completed.erase(key);
-      if (completed_key != "contact_index")
-        impl_->completed.erase("contact_index");
     }
     impl_->completed[completed_key] = true;
   }
@@ -376,18 +361,17 @@ PoseSessionStatus PoseSession::GetStatus() const {
   }
   status.sample_count = impl_->sample_count;
   status.rejected_samples = impl_->rejected_samples;
-  for (const std::string& step : PoseSessionImpl::RequiredSteps()) {
-    if (!impl_->completed.count(step)) {
-      status.missing.push_back(step);
+  const bool v2 = IsV2Family(impl_->options.glove_type);
+  if (!v2) {
+    for (const char* step :
+         {"pose_mcp_yaw_align", "pose_four_fingers_fist", "pose_thumb_fist", "motion_straight_side_swing",
+          "motion_fist_mcp_flex", "motion_thumb_mcp_motion", "fit_finger_lengths"}) {
+      if (!impl_->completed.count(step))
+        status.missing.emplace_back(step);
     }
   }
   status.yaml_valid = impl_->calibrator->IsComplete();
-  bool contacts_recorded = true;
-  for (const auto& contact : kContacts) {
-    contacts_recorded = contacts_recorded && impl_->completed.count(std::string("contact_") + contact.name);
-  }
-  const bool scale_only = impl_->hand_scale_changed && impl_->completed.empty();
-  status.can_exit = !impl_->active_motion && status.yaml_valid && (contacts_recorded || scale_only);
+  YAML::Node saved_contacts;
   // Read the live document, including defaults and unsaved changes, rather
   // than keeping a second copy of the option in the web layer.
   std::string yaml;
@@ -396,6 +380,8 @@ PoseSessionStatus PoseSession::GetStatus() const {
       const auto hand = YAML::Load(yaml)[SideName(impl_->options.side)];
       status.hand_scale = hand["hand_scale"].as<double>(1.0);
       const auto fit = hand["fit_results"];
+      if (v2 && fit["tip_algorithm"].as<std::string>("") == "symmetric_contact_v1")
+        saved_contacts = fit["symmetric_contacts"];
       const auto flag = fit["equal_length_finger_antidistortion_enabled"];
       status.equal_length_finger_antidistortion_enabled = flag && flag.as<bool>();
       bool ready = true;
@@ -410,6 +396,23 @@ PoseSessionStatus PoseSession::GetStatus() const {
       status.can_enable_equal_length_finger_antidistortion = false;
     }
   }
+  // The V2 snapshot includes both previously saved and newly captured poses.
+  bool all_contacts = true;
+  bool contact_changed = false;
+  for (const auto& contact : kContacts) {
+    const auto key = std::string("contact_") + contact.name;
+    const bool recorded = impl_->completed.count(key) != 0;
+    contact_changed |= recorded;
+    const bool present = v2 ? saved_contacts.IsMap() && saved_contacts[contact.name].IsSequence() &&
+                                  saved_contacts[contact.name].size() == kEncoderCount
+                            : recorded;
+    if (!present) {
+      status.missing.push_back(key);
+      all_contacts = false;
+    }
+  }
+  const bool scale_only = impl_->hand_scale_changed && impl_->completed.empty();
+  status.can_exit = !impl_->active_motion && status.yaml_valid && ((all_contacts && contact_changed) || scale_only);
   return status;
 }
 
@@ -425,7 +428,8 @@ Result PoseSession::Exit() {
     }
   }
   if (!GetStatus().can_exit) {
-    return Result::Error(ResultCode::kInsufficientSamples, "保存需要有效的手指几何，以及本次记录的四个指尖接触");
+    return Result::Error(ResultCode::kInsufficientSamples,
+                         "请确认手指几何有效、四组指尖接触齐全，并已修改标定或缩放系数");
   }
   std::string yaml;
   if (const Result exported = impl_->calibrator->ExportCalibration(yaml); !exported) {

@@ -1,5 +1,6 @@
 build/
 out/
+/output/
 .cache/
 compile_commands.json
 *~
