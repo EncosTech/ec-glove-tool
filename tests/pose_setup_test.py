@@ -65,6 +65,18 @@ class PoseSetupTest(unittest.TestCase):
             self.assertEqual(response.code, status)
             return json.load(response)
 
+    def test_closure_cannot_be_enabled(self):
+        with urlopen(self.base + '/', timeout=2) as response:
+            page = response.read().decode()
+        self.assertNotIn('closure-enabled', page)
+        self.assertNotIn('set_contact_closure', page)
+        self.assertIn('tip-distances', page)
+        status = self.api('/v1/status')
+        self.assertNotIn('closure_enabled', status)
+        self.assertFalse(any(k.endswith('angle_deg') for k in status))
+        self.api('/v1/action', {'action': 'set_contact_closure', 'closure_enabled': True}, status=409)
+        self.assertFalse(self.api('/v1/status')['has_progress'])
+
     def test_selection_preview_and_progress_guards(self):
         initial = self.api('/v1/status')
         self.assertEqual((initial['side'], initial['glove_type'], initial['slave_id']), ('left', 'v2', 0))

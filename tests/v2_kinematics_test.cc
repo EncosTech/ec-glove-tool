@@ -58,6 +58,33 @@ protected:
     ::setenv("EC_GLOVE_CONFIG_DIR", config.c_str(), 1);
 #endif
   }
+  void BuildContactSession(PoseSessionOptions& web) {
+    const auto side = GetParam();
+    ASSERT_TRUE(resources::EnsureV2PersonalCalibration(side));
+    CalibratorOptions options;
+    options.side = side;
+    ASSERT_TRUE(LoadV2PoseInputs(TEST_RESOURCE_ROOT, side, options.urdf_xml, options.initial_calibration_yaml));
+    Result error;
+    auto calibrator = PoseCalibrator::Create(options, &error);
+    ASSERT_NE(calibrator, nullptr) << error.message;
+    EXPECT_FALSE(calibrator->IsComplete());
+    EncoderValidity valid{};
+    valid.fill(true);
+    JointAngles angles{};
+    for (auto action : {CalibrationAction::kIndexThumbTipContact, CalibrationAction::kMiddleThumbTipContact,
+                        CalibrationAction::kRingThumbTipContact, CalibrationAction::kLittleThumbTipContact}) {
+      ASSERT_TRUE(calibrator->Begin(action));
+      ASSERT_TRUE(calibrator->AppendSample(action, angles, valid));
+      ASSERT_TRUE(calibrator->Finish(action));
+      angles.fill(angles[0] + 0.7);
+    }
+    web.glove_type = "v2";
+    web.side = side;
+    web.urdf_xml = options.urdf_xml;
+    web.output_path = (config / "closure.yaml").u8string();
+    ASSERT_TRUE(calibrator->ExportCalibration(web.initial_calibration_yaml));
+  }
+
   void TearDown() override {
 #ifdef _WIN32
     _wputenv_s(L"EC_GLOVE_CONFIG_DIR", std::filesystem::u8path(previous).c_str());
@@ -271,10 +298,10 @@ TEST_P(V2Kinematics, ContactFitUpdatesOnCaptureReloadAndReset) {
 
   EncoderValidity valid{};
   valid.fill(true);
-  // Keep the thumb near the training poses while all other fingers are far
-  // outside the local contact range. Only the continuous term can act.
+  // With the thumb near its training poses, a 90-degree offset on the other
+  // ten channels gives at least 63.6 degrees RMS, beyond the 60-degree cutoff.
   JointAngles probe{};
-  std::fill(probe.begin() + kEncodersPerFinger, probe.end(), .75);
+  std::fill(probe.begin() + kEncodersPerFinger, probe.end(), kPi / 2);
   auto thumb_at_probe = [&](PoseDetector& detector) {
     HandPose pose{};
     EXPECT_TRUE(detector.Update(probe, valid));
@@ -321,6 +348,57 @@ TEST_P(V2Kinematics, ContactFitUpdatesOnCaptureReloadAndReset) {
   EXPECT_TRUE(thumb_at_probe(*preview).isApprox(baseline));
 }
 
+TEST_P(V2Kinematics, LegacyClosureAndThresholdsCannotOverrideCore) {
+  PoseSessionOptions web;
+  ASSERT_NO_FATAL_FAILURE(BuildContactSession(web));
+  auto doc = YAML::Load(web.initial_calibration_yaml);
+  auto settings = doc[SideName(web.side)]["fit_results"]["symmetric_contacts"];
+  DetectorOptions options;
+  options.side = web.side;
+  options.urdf_xml = web.urdf_xml;
+  options.calibration_yaml = YAML::Dump(doc);
+  Result error;
+  auto detector = PoseDetector::Create(options, &error);
+  ASSERT_NE(detector, nullptr) << error.message;
+  settings["closure_enabled"] = true;
+  settings["full_angle_deg"] = 0;
+  settings["cutoff_angle_deg"] = 1;
+  settings["closure_full_angle_deg"] = 10;
+  settings["closure_cutoff_angle_deg"] = 20;
+  auto legacy = PoseDetector::Create({web.side, web.urdf_xml, YAML::Dump(doc)}, &error);
+  ASSERT_NE(legacy, nullptr) << error.message;
+  EncoderValidity valid{};
+  valid.fill(true);
+  for (double degrees : {1., 2., 3., 10., 30., 45., 60.}) {
+    JointAngles angles{};
+    angles.fill(degrees * kPi / 180.);
+    HandPose reference{}, actual{};
+    ASSERT_TRUE(detector->Update(angles, valid));
+    ASSERT_TRUE(legacy->Update(angles, valid));
+    ASSERT_TRUE(detector->GetPose(reference));
+    ASSERT_TRUE(legacy->GetPose(actual));
+    EXPECT_EQ(reference, actual) << degrees;
+    if (degrees == 1.) {
+      const auto gap = (Eigen::Vector3d(&actual[12]) - Eigen::Vector3d(&actual[24])).norm();
+      EXPECT_GT(gap, 1e-6);
+    }
+  }
+  settings["full_angle_deg"] = "invalid";
+  settings["closure_cutoff_angle_deg"] = -1;
+  web.initial_calibration_yaml = YAML::Dump(doc);
+  auto session = PoseSession::Create([] { return nullptr; }, web, &error);
+  ASSERT_NE(session, nullptr) << error.message;
+  EXPECT_FALSE(session->HandleAction("set_contact_closure", {}, true));
+  ASSERT_TRUE(session->HandleAction("set_hand_scale", {}, std::nullopt, 1.1));
+  ASSERT_TRUE(session->Exit());
+  const auto saved = YAML::LoadFile(web.output_path)[SideName(web.side)]["fit_results"]["symmetric_contacts"];
+  EXPECT_FALSE(saved["closure_enabled"]);
+  for (const auto* key : {"full_angle_deg", "cutoff_angle_deg", "closure_full_angle_deg", "closure_cutoff_angle_deg"})
+    EXPECT_FALSE(saved[key]);
+  for (const auto* finger : {"index", "middle", "ring", "little"})
+    EXPECT_EQ(YAML::Dump(saved[finger]), YAML::Dump(settings[finger]));
+}
+
 TEST_P(V2Kinematics, InitialTemplateNeedsOnlyFourContacts) {
   const auto side = GetParam();
   const auto seeded = resources::EnsureV2PersonalCalibration(side);
@@ -345,35 +423,9 @@ TEST_P(V2Kinematics, InitialTemplateNeedsOnlyFourContacts) {
   std::string exported;
   ASSERT_TRUE(calibrator->ExportCalibration(exported));
   const auto baseline = YAML::Load(exported)[SideName(side)]["fit_results"]["symmetric_contacts"];
-  EXPECT_EQ(baseline["full_angle_deg"].as<double>(), 0.);
-  EXPECT_EQ(baseline["cutoff_angle_deg"].as<double>(), 15.);
-  for (const auto& overrides :
-       {"{}", "{full_angle_deg: 5, cutoff_angle_deg: 25}", "{full_angle_deg: 3, cutoff_angle_deg: 15}",
-        "{full_angle_deg: 4, cutoff_angle_deg: 17}", "{full_angle_deg: 4}"}) {
-    auto document = YAML::Load(exported);
-    auto settings = document[SideName(side)]["fit_results"]["symmetric_contacts"];
-    settings.remove("full_angle_deg");
-    settings.remove("cutoff_angle_deg");
-    const auto values = YAML::Load(overrides);
-    for (auto entry : values)
-      settings[entry.first.as<std::string>()] = entry.second;
-    options.initial_calibration_yaml = YAML::Dump(document);
-    auto session = PoseCalibrator::Create(options, &error);
-    ASSERT_TRUE(session) << error.message;
-    std::string saved;
-    ASSERT_TRUE(session->ExportCalibration(saved));
-    auto persisted = YAML::Load(saved)[SideName(side)]["fit_results"]["symmetric_contacts"];
-    const bool custom = values["full_angle_deg"].as<double>(0) == 4.;
-    EXPECT_EQ(persisted["full_angle_deg"].as<double>(), custom ? 4. : 0.);
-    EXPECT_EQ(persisted["cutoff_angle_deg"].as<double>(), custom ? values["cutoff_angle_deg"].as<double>(25.) : 15.);
-    for (auto finger : {"index", "middle", "ring", "little"})
-      EXPECT_EQ(YAML::Dump(persisted[finger]), YAML::Dump(baseline[finger]));
-    HandCalibration parsed;
-    ASSERT_TRUE(ParseHandCalibrationYaml(saved, side, &parsed));
-    ASSERT_TRUE(parsed.symmetric_contacts);
-    EXPECT_EQ(parsed.symmetric_contacts->full_angle, persisted["full_angle_deg"].as<double>());
-    EXPECT_EQ(parsed.symmetric_contacts->cutoff_angle, persisted["cutoff_angle_deg"].as<double>());
-  }
+  EXPECT_FALSE(baseline["closure_enabled"]);
+  for (const auto* key : {"full_angle_deg", "cutoff_angle_deg", "closure_full_angle_deg", "closure_cutoff_angle_deg"})
+    EXPECT_FALSE(baseline[key]);
   const auto path = V2CalibrationPath(side);
   std::ofstream(path) << exported;
   ASSERT_TRUE(resources::EnsureV2PersonalCalibration(side));
@@ -447,8 +499,7 @@ TEST_P(V2Kinematics, SyntheticCalibrationExportAndReload) {
   doc = YAML::Load(exported);
   ExpectHumanReferenceLengths(doc, GetParam());
   VerifyFixedMcpOutput(urdf, exported, GetParam());
-  for (const char* malformed : {"{thumb_share: invalid}", "{thumb_share: 1.1}", "{full_angle_deg: 25}",
-                                "{cutoff_angle_deg: .nan}", "{index: [0]}", "[]"}) {
+  for (const char* malformed : {"{thumb_share: invalid}", "{thumb_share: 1.1}", "{index: [0]}", "[]"}) {
     auto invalid = YAML::Clone(doc);
     invalid[hand]["fit_results"]["symmetric_contacts"] = YAML::Load(malformed);
     HandCalibration parsed;
@@ -801,11 +852,7 @@ TEST_P(V2Kinematics, SyntheticCalibrationExportAndReload) {
     auto baseline_doc = YAML::Clone(symmetric ? symmetric_document : doc);
     auto results = baseline_doc[hand]["fit_results"];
     results["equal_length_finger_antidistortion_enabled"] = false;
-    if (symmetric) {
-      // Keep contact compensation active through the randomized pose sweep.
-      results["symmetric_contacts"]["full_angle_deg"] = 179.0;
-      results["symmetric_contacts"]["cutoff_angle_deg"] = 180.0;
-    } else {
+    if (!symmetric) {
       for (const char* finger : {"middle", "ring", "little"})
         results[finger]["thumb_contact_error_wrist"] = YAML::Load("[0, 0, 0]");
     }

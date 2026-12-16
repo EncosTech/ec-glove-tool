@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(ec_glove_calibration_tool VERSION 2.1.0 LANGUAGES C CXX)
+project(ec_glove_calibration_tool VERSION 2.2.1 LANGUAGES C CXX)
 
 # ec-glove-tool combines the Core SDK, SOEM adapter, CLI and web interfaces.
 
