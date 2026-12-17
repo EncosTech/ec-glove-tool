@@ -6,7 +6,7 @@
 
 ## 构建
 
-源码构建需要两个子模块。[SOEM](https://github.com/OpenEtherCATsociety/SOEM) 可公开下载。
+内部（默认 SOURCE 模式）源码构建需要两个子模块。[SOEM](https://github.com/OpenEtherCATsociety/SOEM) 可公开下载。
 拉取 [Core SDK](https://github.com/EncosTech/lib-ec-glove-core) 需要有该仓库读取权限的 GitHub 账号。
 请先为 Git 配置 HTTPS 身份验证。
 
@@ -20,6 +20,20 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$PWD/out/dep
 cmake --build build -j
 ctest --test-dir build --output-on-failure
 ```
+
+### 外部 SDK 构建
+
+外部用户只需初始化公开的 SOEM 子模块，并自行获取与目标平台、架构和工具链兼容的 Core SDK（包含头文件、库、CMake 配置和资源）。不要递归初始化私有 Core 子模块。SDK 模式使用与项目版本兼容的 CMake 包。
+
+```bash
+git submodule update --init thirdparty/SOEM
+cmake -S . -B build-sdk -DEC_GLOVE_CORE_MODE=SDK -DEC_GLOVE_BUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="/path/to/sdk;/path/to/deps"
+cmake --build build-sdk -j
+```
+
+将示例路径替换为 SDK 安装前缀及已有依赖前缀；其余依赖和 FTXUI 要求同上。也可用 ec_glove_core_DIR 指向 SDK 的 CMake 配置目录。默认资源路径为 SDK 前缀下 share/ec_glove/resources；非标准布局请设置 EC_GLOVE_CORE_RESOURCE_DIR。SDK 模式不构建依赖 Core 内部接口的测试。
+
+使用共享 Core SDK 时，Core 共享库随工具安装；Core 的传递动态依赖仍须与 SDK 匹配并由系统加载器找到（例如 Linux 上的 Pinocchio 库）。安装结果并非自包含运行包。
 
 DEB 发布构建、安装及 SDK 用法见 [打包说明](docs/deb-packaging.md)。
 支持 Ubuntu 22.04 / 24.04 的 amd64 / arm64，按发行版和架构分别构建。
